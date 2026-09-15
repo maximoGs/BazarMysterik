@@ -131,6 +131,11 @@
             background: #111111 !important;
         }
 
+        /* 100% Free OpenStreetMap Dark Mode Filter (Zero API, Zero Watermark) */
+        .osm-dark-mode .leaflet-tile-pane {
+            filter: brightness(0.65) invert(1) contrast(2.2) hue-rotate(200deg) saturate(0.25);
+        }
+
         @keyframes pinBounce {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-5px); }
@@ -367,13 +372,16 @@
                 <!-- DEDICATED MAP HEADER TOOLBAR -->
                 <div class="h-10 bg-[#121212] border-b border-brand-gold/25 px-3 flex items-center justify-between z-20 flex-shrink-0 select-none">
                     
-                    <!-- Tile Switcher -->
+                    <!-- Tile Switcher (100% Free OpenStreetMap & Without API) -->
                     <div class="flex items-center gap-1">
-                        <button id="tile-voyager-btn" onclick="setTileStyle('voyager')" class="px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-bold transition-all bg-brand-gold/25 text-brand-goldLight border border-brand-gold/50 flex items-center gap-1">
-                            <span>🗺️</span> <span data-i18n="mapUrban">Urbano</span>
+                        <button id="tile-dark-btn" onclick="setTileStyle('dark')" class="px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-bold transition-all bg-brand-gold/25 text-brand-goldLight border border-brand-gold/50 flex items-center gap-1">
+                            <span>🌙</span> <span data-i18n="mapDark">Oscuro VIP</span>
                         </button>
-                        <button id="tile-dark-btn" onclick="setTileStyle('dark')" class="px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1">
-                            <span>🌙</span> <span data-i18n="mapDark">Oscuro</span>
+                        <button id="tile-osm-btn" onclick="setTileStyle('osm')" class="px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1">
+                            <span>🗺️</span> <span data-i18n="mapUrban">Urbano Libre</span>
+                        </button>
+                        <button id="tile-hot-btn" onclick="setTileStyle('hot')" class="px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1">
+                            <span>🌄</span> <span data-i18n="mapWarm">Cálido</span>
                         </button>
                     </div>
 
@@ -394,6 +402,11 @@
                 <!-- Dedicated Map Canvas Container -->
                 <div class="flex-1 w-full h-full relative" id="map-wrapper">
                     <div id="mendoza-map"></div>
+                    <!-- Discreet zero-cost / no-api guarantee & attribution badge -->
+                    <div class="absolute bottom-1 right-2 z-[400] pointer-events-none text-[9px] sm:text-[10px] text-gray-300/90 bg-black/80 px-2.5 py-1 rounded-md backdrop-blur border border-brand-gold/25 flex items-center gap-1.5 shadow-lg">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+                        <span data-i18n="mapFreeBadge">100% Libre • OpenStreetMap & Leaflet (Sin Costo / Sin API)</span>
+                    </div>
                 </div>
 
             </section>
@@ -538,8 +551,10 @@
                 catFrankie: "🍻 Frankie en La Reserva Bar",
                 feedHeading: "Red Mysterik Net • Hotspots Oficiales",
                 recenterMap: "Ver Todos",
-                mapUrban: "Urbano",
-                mapDark: "Oscuro",
+                mapUrban: "Urbano Libre",
+                mapDark: "Oscuro VIP",
+                mapWarm: "Cálido",
+                mapFreeBadge: "100% Libre • OpenStreetMap (Sin Costo / Sin API)",
                 spotsCountLabel: "hotspots oficiales de élite",
                 footerQuestion: "¿Consultas directas o eventos?",
                 assistantMysterik: "Asistente Mysterik",
@@ -595,8 +610,10 @@
                 catFrankie: "🍻 Frankie at La Reserva Bar",
                 feedHeading: "Mysterik Net • Official Hotspots",
                 recenterMap: "Show All",
-                mapUrban: "Urban",
-                mapDark: "Dark",
+                mapUrban: "Urban Free",
+                mapDark: "Dark VIP",
+                mapWarm: "Warm",
+                mapFreeBadge: "100% Free • OpenStreetMap (No Cost / No API)",
                 spotsCountLabel: "curated official hotspots",
                 footerQuestion: "Direct inquiries or private tables?",
                 assistantMysterik: "Mysterik Concierge",
@@ -652,8 +669,10 @@
                 catFrankie: "🍻 Frankie no La Reserva Bar",
                 feedHeading: "Rede Mysterik Net • Hotspots Oficiais",
                 recenterMap: "Ver Todos",
-                mapUrban: "Urbano",
-                mapDark: "Escuro",
+                mapUrban: "Urbano Livre",
+                mapDark: "Escuro VIP",
+                mapWarm: "Quente",
+                mapFreeBadge: "100% Livre • OpenStreetMap (Sem Custo / Sem API)",
                 spotsCountLabel: "hotspots oficiais de elite",
                 footerQuestion: "Dúvidas ou reservas especiais?",
                 assistantMysterik: "Concierge Mysterik",
@@ -897,7 +916,7 @@
         let map = null;
         let markersLayer = null;
         let activeTileLayer = null;
-        let currentTileTheme = 'voyager';
+        let currentTileTheme = 'dark';
 
         // Custom Reservation State
         let reservationForm = {
@@ -919,7 +938,7 @@
                 attributionControl: false
             });
 
-            setTileStyle('voyager');
+            setTileStyle('dark');
 
             markersLayer = L.layerGroup().addTo(map);
 
@@ -940,7 +959,7 @@
         }
 
         /**
-         * Tile Style Switcher
+         * Tile Style Switcher (100% Free OpenStreetMap & No API Key)
          */
         function setTileStyle(theme) {
             currentTileTheme = theme;
@@ -948,30 +967,46 @@
                 map.removeLayer(activeTileLayer);
             }
 
-            const btnVoyager = document.getElementById('tile-voyager-btn');
+            const mapEl = document.getElementById('mendoza-map');
             const btnDark = document.getElementById('tile-dark-btn');
+            const btnOsm = document.getElementById('tile-osm-btn');
+            const btnHot = document.getElementById('tile-hot-btn');
 
-            if (theme === 'voyager') {
-                activeTileLayer = L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', {
+            const activeClass = 'px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-bold transition-all bg-brand-gold/25 text-brand-goldLight border border-brand-gold/50 flex items-center gap-1';
+            const inactiveClass = 'px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1';
+
+            if (theme === 'dark') {
+                if (mapEl) mapEl.classList.add('osm-dark-mode');
+                activeTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     maxZoom: 19,
-                    subdomains: 'abcd'
-                }).addTo(map);
-
-                if (btnVoyager && btnDark) {
-                    btnVoyager.className = 'px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-bold transition-all bg-brand-gold/25 text-brand-goldLight border border-brand-gold/50 flex items-center gap-1';
-                    btnDark.className = 'px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1';
-                }
+                    attribution: '&copy; OpenStreetMap contributors'
+                });
+            } else if (theme === 'hot') {
+                if (mapEl) mapEl.classList.remove('osm-dark-mode');
+                activeTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    subdomains: 'abc',
+                    attribution: '&copy; OpenStreetMap contributors'
+                });
             } else {
-                activeTileLayer = L.tileLayer('https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png', {
+                // 'osm' / standard urban
+                if (mapEl) mapEl.classList.remove('osm-dark-mode');
+                activeTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     maxZoom: 19,
-                    subdomains: 'abcd'
-                }).addTo(map);
-
-                if (btnVoyager && btnDark) {
-                    btnDark.className = 'px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-bold transition-all bg-brand-gold/25 text-brand-goldLight border border-brand-gold/50 flex items-center gap-1';
-                    btnVoyager.className = 'px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1';
-                }
+                    attribution: '&copy; OpenStreetMap contributors'
+                });
             }
+
+            // Tile Error resilience (never breaks the map)
+            activeTileLayer.on('tileerror', function(error, tile) {
+                console.warn('Tile load info (handled via service worker/network):', error);
+            });
+
+            activeTileLayer.addTo(map);
+
+            if (btnDark) btnDark.className = (theme === 'dark') ? activeClass : inactiveClass;
+            if (btnOsm) btnOsm.className = (theme === 'osm') ? activeClass : inactiveClass;
+            if (btnHot) btnHot.className = (theme === 'hot') ? activeClass : inactiveClass;
 
             ensureMapLayout();
         }
@@ -1315,25 +1350,35 @@
                 <!-- Modal Body Content -->
                 <div class="p-4 sm:p-6 space-y-5">
                     
-                    <!-- Direct Google Maps Navigation Card -->
+                    <!-- Direct GPS Navigation Card (100% Free & Sin API) -->
                     <div class="bg-[#181818] border border-brand-gold/30 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-brand-gold/20 text-brand-gold flex items-center justify-center text-lg flex-shrink-0">
                                 <i class="fa-solid fa-map-location-dot"></i>
                             </div>
                             <div>
-                                <h4 class="font-bold text-white text-xs sm:text-sm">Ubicación Exacta</h4>
+                                <h4 class="font-bold text-white text-xs sm:text-sm">Ubicación & GPS Directo</h4>
                                 <p class="text-[11px] text-gray-400">${spot.address}</p>
                             </div>
                         </div>
-                        <a 
-                            href="${spot.mapsUrl}" 
-                            target="_blank" 
-                            rel="noopener noreferrer" 
-                            class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-gold to-brand-goldDark text-black text-xs font-bold hover:brightness-110 flex items-center justify-center gap-2 shadow-gold-sm transition-all">
-                            <i class="fa-solid fa-location-arrow"></i>
-                            <span>${t.openInMaps}</span>
-                        </a>
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <a 
+                                href="${spot.mapsUrl}" 
+                                target="_blank" 
+                                rel="noopener noreferrer" 
+                                class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-gradient-to-r from-brand-gold to-brand-goldDark text-black text-xs font-bold hover:brightness-110 flex items-center justify-center gap-1.5 shadow-gold-sm transition-all">
+                                <i class="fa-solid fa-location-arrow"></i>
+                                <span>Google Maps</span>
+                            </a>
+                            <a 
+                                href="https://waze.com/ul?ll=${spot.lat},${spot.lng}&navigate=yes" 
+                                target="_blank" 
+                                rel="noopener noreferrer" 
+                                class="px-3.5 py-2 rounded-xl bg-[#222222] border border-cyan-500/40 hover:border-cyan-400 text-cyan-400 text-xs font-bold hover:bg-cyan-500/10 flex items-center justify-center gap-1.5 transition-all">
+                                <i class="fa-brands fa-waze text-sm"></i>
+                                <span>Waze</span>
+                            </a>
+                        </div>
                     </div>
 
                     <!-- Description & Hours -->
