@@ -135,10 +135,7 @@
             -webkit-overflow-scrolling: touch;
         }
 
-        /* 100% Free OpenStreetMap Dark Mode Filter (Zero API, Zero Watermark) */
-        .osm-dark-mode .leaflet-tile-pane {
-            filter: brightness(0.65) invert(1) contrast(2.2) hue-rotate(200deg) saturate(0.25);
-        }
+
 
         @keyframes pinBounce {
             0%, 100% { transform: translateY(0); }
@@ -408,17 +405,12 @@
                 <!-- DEDICATED MAP HEADER TOOLBAR -->
                 <div class="h-10 bg-[#121212] border-b border-brand-gold/25 px-2.5 sm:px-3 flex items-center justify-between z-20 flex-shrink-0 select-none">
                     
-                    <!-- Free Map Layer Switcher (Dark VIP / Urban / Warm) -->
-                    <div class="flex items-center bg-[#161616] p-0.5 rounded-lg border border-brand-gold/20 flex-shrink-0">
-                        <button id="tile-dark-btn" onclick="setTileStyle('dark')" class="px-2 sm:px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-bold transition-all bg-brand-gold/25 text-brand-goldLight border border-brand-gold/50 flex items-center gap-1 cursor-pointer">
-                            <span>🌙</span> <span data-i18n="mapDark">Oscuro VIP</span>
-                        </button>
-                        <button id="tile-osm-btn" onclick="setTileStyle('osm')" class="px-2 sm:px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1 cursor-pointer">
-                            <span>🗺️</span> <span data-i18n="mapUrban">Urbano Libre</span>
-                        </button>
-                        <button id="tile-hot-btn" onclick="setTileStyle('hot')" class="px-2 sm:px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1 cursor-pointer">
-                            <span>🌄</span> <span data-i18n="mapWarm">Cálido</span>
-                        </button>
+                    <!-- OpenStreetMap Mendoza Layer Indicator -->
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-gold/15 border border-brand-gold/30 text-brand-goldLight text-[11px] font-semibold">
+                            <span class="text-xs">🌄</span>
+                            <span class="font-cinzel tracking-wider text-[10px] sm:text-xs uppercase" data-i18n="mapWarmTitle">Mapa Mendoza</span>
+                        </div>
                     </div>
 
                     <!-- Map Center & Status -->
@@ -589,8 +581,7 @@
                 catFrankie: "🍻 Frankie en La Reserva Bar",
                 feedHeading: "Red Mysterik Net • Hotspots Oficiales",
                 recenterMap: "Ver Todos",
-                mapUrban: "Urbano Libre",
-                mapDark: "Oscuro VIP",
+                mapWarmTitle: "Mapa Mendoza",
                 mapWarm: "Cálido",
                 mapFreeBadge: "100% Libre • OpenStreetMap (Sin Costo / Sin API)",
                 spotsCountLabel: "hotspots oficiales de élite",
@@ -650,8 +641,7 @@
                 catFrankie: "🍻 Frankie at La Reserva Bar",
                 feedHeading: "Mysterik Net • Official Hotspots",
                 recenterMap: "Show All",
-                mapUrban: "Urban Free",
-                mapDark: "Dark VIP",
+                mapWarmTitle: "Mendoza Map",
                 mapWarm: "Warm",
                 mapFreeBadge: "100% Free • OpenStreetMap (No Cost / No API)",
                 spotsCountLabel: "curated official hotspots",
@@ -711,8 +701,7 @@
                 catFrankie: "🍻 Frankie no La Reserva Bar",
                 feedHeading: "Rede Mysterik Net • Hotspots Oficiais",
                 recenterMap: "Ver Todos",
-                mapUrban: "Urbano Livre",
-                mapDark: "Escuro VIP",
+                mapWarmTitle: "Mapa Mendoza",
                 mapWarm: "Quente",
                 mapFreeBadge: "100% Livre • OpenStreetMap (Sem Custo / Sem API)",
                 spotsCountLabel: "hotspots oficiais de elite",
@@ -980,7 +969,18 @@
                 attributionControl: false
             });
 
-            setTileStyle('dark');
+            // Reliable 100% Free Humanitarian OpenStreetMap Layer (Sin costos ni API)
+            activeTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                subdomains: 'abc',
+                attribution: '&copy; OpenStreetMap contributors'
+            });
+
+            activeTileLayer.on('tileerror', function(error, tile) {
+                console.warn('Tile load notice:', error);
+            });
+
+            activeTileLayer.addTo(map);
 
             markersLayer = L.layerGroup().addTo(map);
 
@@ -1004,52 +1004,7 @@
          * Tile Style Switcher (100% Free OpenStreetMap & No API Key)
          */
         function setTileStyle(theme) {
-            currentTileTheme = theme;
-            if (activeTileLayer) {
-                map.removeLayer(activeTileLayer);
-            }
-
-            const mapEl = document.getElementById('mendoza-map');
-            const btnDark = document.getElementById('tile-dark-btn');
-            const btnOsm = document.getElementById('tile-osm-btn');
-            const btnHot = document.getElementById('tile-hot-btn');
-
-            const activeClass = 'px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-bold transition-all bg-brand-gold/25 text-brand-goldLight border border-brand-gold/50 flex items-center gap-1';
-            const inactiveClass = 'px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1';
-
-            if (theme === 'dark') {
-                if (mapEl) mapEl.classList.add('osm-dark-mode');
-                activeTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                    attribution: '&copy; OpenStreetMap contributors'
-                });
-            } else if (theme === 'hot') {
-                if (mapEl) mapEl.classList.remove('osm-dark-mode');
-                activeTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                    subdomains: 'abc',
-                    attribution: '&copy; OpenStreetMap contributors'
-                });
-            } else {
-                // 'osm' / standard urban
-                if (mapEl) mapEl.classList.remove('osm-dark-mode');
-                activeTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                    attribution: '&copy; OpenStreetMap contributors'
-                });
-            }
-
-            // Tile Error resilience (never breaks the map)
-            activeTileLayer.on('tileerror', function(error, tile) {
-                console.warn('Tile load info (handled via service worker/network):', error);
-            });
-
-            activeTileLayer.addTo(map);
-
-            if (btnDark) btnDark.className = (theme === 'dark') ? activeClass : inactiveClass;
-            if (btnOsm) btnOsm.className = (theme === 'osm') ? activeClass : inactiveClass;
-            if (btnHot) btnHot.className = (theme === 'hot') ? activeClass : inactiveClass;
-
+            // Capa activa: OpenStreetMap Humanitario cálido 100% libre y estable
             ensureMapLayout();
         }
 
