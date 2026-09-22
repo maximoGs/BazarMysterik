@@ -100,7 +100,7 @@
 
         /* Map Container Layout */
         #map-panel {
-            min-height: 320px;
+            min-height: 220px;
             display: flex;
             flex-direction: column;
             position: relative;
@@ -112,7 +112,7 @@
             flex: 1 1 auto;
             width: 100%;
             height: 100%;
-            min-height: 280px;
+            min-height: 180px;
             background: #111111;
         }
 
@@ -121,7 +121,7 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            min-height: 280px;
+            min-height: 180px;
             background: #161616;
             z-index: 1;
         }
@@ -129,6 +129,10 @@
         .leaflet-container {
             font-family: 'Plus Jakarta Sans', sans-serif !important;
             background: #111111 !important;
+        }
+
+        #spots-list {
+            -webkit-overflow-scrolling: touch;
         }
 
         /* 100% Free OpenStreetMap Dark Mode Filter (Zero API, Zero Watermark) */
@@ -202,22 +206,22 @@
     </style>
 </head>
 
-<body class="bg-brand-black text-gray-100 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-gold selection:text-black overflow-x-hidden">
+<body class="bg-brand-black text-gray-100 font-sans antialiased h-[100dvh] flex flex-col selection:bg-brand-gold selection:text-black overflow-hidden">
 
     <!-- 1. TOP ANNOUNCEMENT BAR -->
-    <aside class="bg-gradient-to-r from-[#050505] via-[#1a1506] to-[#050505] border-b border-brand-gold/25 py-1 px-3 text-[10px] sm:text-[11px] tracking-wider text-brand-goldLight flex items-center justify-between z-50 flex-shrink-0">
+    <aside id="top-announcement-bar" class="bg-gradient-to-r from-[#050505] via-[#1a1506] to-[#050505] border-b border-brand-gold/25 py-1 px-2.5 sm:px-4 text-[10px] sm:text-[11px] tracking-wider text-brand-goldLight flex items-center justify-between z-50 flex-shrink-0">
         <div class="hidden sm:flex items-center gap-2 text-brand-gold/80 pl-1">
             <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
             <span class="font-semibold tracking-widest uppercase" data-i18n="networkLive">Mendoza • Red Mysterik Net</span>
         </div>
         
-        <div class="flex items-center justify-center gap-1.5 mx-auto font-medium truncate px-2">
-            <i class="fa-solid fa-gem text-brand-gold text-[10px]"></i>
-            <span data-i18n="topBarText">Experiencias Exclusivas en Mendoza • WhatsApp directo <strong class="text-white font-cinzel">+54 9 261 709-4195</strong></span>
+        <div class="flex items-center justify-center gap-1.5 mx-auto font-medium truncate px-1 text-[10px] sm:text-[11px]">
+            <i class="fa-solid fa-gem text-brand-gold text-[9px] sm:text-[10px]"></i>
+            <span class="truncate" data-i18n="topBarText">Experiencias Exclusivas en Mendoza • WhatsApp directo <strong class="text-white font-cinzel">+54 9 261 709-4195</strong></span>
         </div>
 
-        <div class="flex items-center gap-2 pr-1">
-            <button onclick="openAgeModal()" id="top-age-badge" class="px-2 py-0.5 rounded-full bg-amber-500/10 border border-brand-gold/40 text-[10px] font-bold text-brand-gold hover:bg-brand-gold hover:text-black transition-all flex items-center gap-1">
+        <div class="flex items-center gap-2 pr-1 flex-shrink-0">
+            <button onclick="openAgeModal()" id="top-age-badge" class="px-2 py-0.5 rounded-full bg-amber-500/10 border border-brand-gold/40 text-[9px] sm:text-[10px] font-bold text-brand-gold hover:bg-brand-gold hover:text-black transition-all flex items-center gap-1 cursor-pointer">
                 <span>🔞</span>
                 <span id="age-badge-text" data-i18n="ageBadge">+18</span>
             </button>
@@ -225,70 +229,69 @@
     </aside>
 
     <!-- 2. MAIN APP HEADER -->
-    <header class="sticky top-0 z-40 glass-header border-b border-brand-gold/20 shadow-lg flex-shrink-0">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+    <header class="z-40 glass-header border-b border-brand-gold/20 shadow-md flex-shrink-0">
+        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
             
             <!-- BRAND LOGO -->
-            <div class="flex items-center gap-2.5 cursor-pointer group flex-shrink-0" onclick="resetFiltersAndCenter()">
-                <div class="relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-brand-gold/40 to-brand-goldDark/20 p-[1.5px] shadow-gold-glow flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+            <div class="flex items-center gap-2 sm:gap-2.5 cursor-pointer group flex-shrink-0" onclick="resetFiltersAndCenter()">
+                <div class="relative w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-brand-gold/40 to-brand-goldDark/20 p-[1.5px] shadow-gold-glow flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
                     <img src="logomysterik.png" alt="Mysterik Net Logo" class="w-full h-full object-contain rounded-[10px] bg-black/85 p-1" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=100&q=80';">
                 </div>
                 <div>
                     <div class="flex items-center gap-1">
-                        <span class="font-cinzel text-base sm:text-xl font-bold tracking-wider text-white group-hover:text-brand-gold transition-colors">MYSTERIK</span>
-                        <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-brand-gold/20 text-brand-goldLight font-mono border border-brand-gold/30">NET</span>
+                        <span class="font-cinzel text-sm sm:text-xl font-bold tracking-wider text-white group-hover:text-brand-gold transition-colors">MYSTERIK</span>
+                        <span class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.2 rounded bg-brand-gold/20 text-brand-goldLight font-mono border border-brand-gold/30">NET</span>
                     </div>
-                    <p class="text-[9px] sm:text-[11px] text-brand-gold/75 tracking-wider uppercase font-medium" data-i18n="appSubtitle">Mendoza Hotspots & Fiestas</p>
+                    <p class="text-[8px] sm:text-[11px] text-brand-gold/75 tracking-wider uppercase font-medium" data-i18n="appSubtitle">Mendoza Hotspots & Fiestas</p>
                 </div>
             </div>
 
             <!-- SEARCH BAR (Desktop Central) -->
             <div class="hidden md:flex flex-1 max-w-xs lg:max-w-sm mx-2 relative">
-                <div class="relative w-full">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold/60 text-xs"></i>
-                    <input 
-                        type="text" 
-                        id="search-input" 
-                        placeholder="Buscar Martino Wines, La New Rock, La Upstairs, Frankie..." 
-                        data-i18n-placeholder="searchPlaceholder"
-                        oninput="handleSearch(this.value)"
-                        class="w-full bg-[#121212]/90 border border-brand-gold/25 rounded-full pl-9 pr-8 py-2 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-brand-gold focus:ring-1 focus:ring-brand-gold transition-all"
-                    >
-                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold/60 text-xs"></i>
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    placeholder="Buscar Martino Wines, La New Rock, La Upstairs, Frankie..." 
+                    data-i18n-placeholder="searchPlaceholder"
+                    oninput="handleSearch(this.value)"
+                    class="w-full bg-[#121212] border border-brand-gold/25 rounded-full pl-9 pr-8 py-2 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-brand-gold focus:ring-1 focus:ring-brand-gold/30 transition-all shadow-inner"
+                >
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
 
-            <!-- HEADER ACTIONS: Idioma, BOTON LLAMATIVO ACCESO DIRECTO, Vistas -->
-            <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            <!-- HEADER ACTIONS: Idioma, BOTON ADAPTABLE ACCESO DIRECTO, Vistas Desktop, Favoritos -->
+            <div class="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
                 
                 <!-- LANGUAGE SELECTOR (ES / EN / PT) -->
-                <div class="relative hidden sm:block">
-                    <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-[#161616] border border-brand-gold/40 text-brand-goldLight text-[11px] sm:text-xs font-bold rounded-xl px-2 sm:px-2.5 py-2 focus:outline-none focus:border-brand-gold cursor-pointer transition-all">
+                <div class="relative flex items-center">
+                    <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-[#161616] border border-brand-gold/30 text-brand-goldLight text-[10px] sm:text-xs font-bold rounded-xl px-1.5 sm:px-2.5 py-1.5 sm:py-2 focus:outline-none focus:border-brand-gold cursor-pointer transition-all">
                         <option value="es">🇪🇸 ES</option>
                         <option value="en">🇺🇸 EN</option>
                         <option value="pt">🇧🇷 PT</option>
                     </select>
                 </div>
 
-                <!-- BOTÓN ULTRA LLAMATIVO: "CREAR UN ACCESO DIRECTO A LA RED" -->
+                <!-- BOTÓN DE ALTO IMPACTO: "CREAR ACCESO DIRECTO" (Adaptable 100% Celulares) -->
                 <button 
                     id="btn-install-app" 
                     onclick="automateCreateShortcut()" 
                     title="Crear un acceso directo a la red en tu dispositivo"
-                    class="pulse-shortcut px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-[#ffd700] to-amber-500 text-black text-xs sm:text-sm font-black flex items-center gap-2 hover:scale-105 active:scale-95 transition-all shadow-[0_0_20px_rgba(255,215,0,0.6)] border border-amber-200 cursor-pointer">
-                    <i class="fa-solid fa-mobile-screen-button text-sm sm:text-base text-black animate-bounce"></i>
-                    <span class="tracking-wide uppercase font-extrabold" data-i18n="createShortcut">Crear un acceso directo a la red</span>
+                    class="pulse-shortcut px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-[#ffd700] to-amber-500 text-black text-[11px] sm:text-sm font-black flex items-center gap-1.5 sm:gap-2 hover:scale-105 active:scale-95 transition-all shadow-[0_0_18px_rgba(255,215,0,0.5)] border border-amber-200 cursor-pointer flex-shrink-0">
+                    <i class="fa-solid fa-mobile-screen-button text-xs sm:text-base text-black animate-bounce"></i>
+                    <span class="hidden sm:inline tracking-wide uppercase font-extrabold" data-i18n="createShortcut">Crear un acceso directo a la red</span>
+                    <span class="sm:hidden tracking-wider uppercase font-black" data-i18n="createShortcutMobile">Acceso App</span>
                 </button>
 
-                <!-- VIEW MODE TOGGLE -->
+                <!-- VIEW MODE TOGGLE (Desktop) -->
                 <div class="hidden lg:flex items-center bg-[#141414] p-0.5 sm:p-1 rounded-xl border border-brand-gold/25">
                     <button 
                         id="view-split-btn" 
                         onclick="setViewMode('split')" 
                         title="Explorar (Mapa + Lista)"
-                        class="p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium transition-all nav-tab-active flex items-center gap-1">
+                        class="p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium transition-all nav-tab-active flex items-center gap-1 cursor-pointer">
                         <i class="fa-solid fa-map-location-dot"></i>
                         <span class="text-[11px]" data-i18n="viewExplore">Explorar</span>
                     </button>
@@ -296,7 +299,7 @@
                         id="view-map-btn" 
                         onclick="setViewMode('map')" 
                         title="Solo Mapa"
-                        class="p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1">
+                        class="p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1 cursor-pointer">
                         <i class="fa-solid fa-map"></i>
                         <span class="text-[11px]" data-i18n="viewMap">Mapa</span>
                     </button>
@@ -304,7 +307,7 @@
                         id="view-cards-btn" 
                         onclick="setViewMode('cards')" 
                         title="Solo Tarjetas"
-                        class="p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1">
+                        class="p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1 cursor-pointer">
                         <i class="fa-solid fa-grip"></i>
                         <span class="text-[11px]" data-i18n="viewList">Lugares</span>
                     </button>
@@ -315,7 +318,7 @@
                     onclick="toggleFavoritesFilter()" 
                     id="btn-favorites-filter"
                     title="Guardados"
-                    class="p-2 sm:px-2.5 sm:py-2 rounded-xl bg-[#161616] border border-brand-gold/30 text-gray-300 hover:text-rose-400 hover:border-rose-400/50 text-xs flex items-center gap-1 transition-all">
+                    class="p-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-[#161616] border border-brand-gold/30 text-gray-300 hover:text-rose-400 hover:border-rose-400/50 text-xs flex items-center gap-1 transition-all flex-shrink-0 cursor-pointer">
                     <i class="fa-solid fa-heart text-xs" id="fav-icon-counter"></i>
                     <span id="fav-count-badge" class="font-bold text-[11px]">0</span>
                 </button>
@@ -323,75 +326,108 @@
             </div>
         </div>
 
-        <!-- 3. DEDICATED 4-HOTSPOTS EXCLUSIVE NAVIGATION (NO OTHER REDUNDANT OPTIONS) -->
-        <div class="px-3 pb-2.5 pt-1.5 flex flex-col gap-2 max-w-7xl mx-auto border-t border-brand-gold/10">
-            <!-- Mobile Search (if needed on small screens) -->
-            <div class="md:hidden relative w-full">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold/60 text-xs"></i>
-                <input 
-                    type="text" 
-                    id="search-input-mobile" 
-                    placeholder="Buscar Martino Wines, La New Rock, La Upstairs, Frankie..." 
-                    data-i18n-placeholder="searchPlaceholder"
-                    oninput="handleSearch(this.value)"
-                    class="w-full bg-[#121212] border border-brand-gold/25 rounded-full pl-9 pr-8 py-1.5 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-brand-gold"
-                >
+        <!-- 3. DEDICATED 4-HOTSPOTS NAVIGATION + MOBILE SEARCH & VIEW SWITCHER -->
+        <div class="px-2.5 sm:px-6 pt-1.5 pb-2 flex flex-col gap-1.5 sm:gap-2 max-w-7xl mx-auto border-t border-brand-gold/10">
+            <!-- Mobile Row: Search Bar + Mobile View Mode Switcher -->
+            <div class="md:hidden flex items-center gap-2">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold/60 text-xs"></i>
+                    <input 
+                        type="text" 
+                        id="search-input-mobile" 
+                        placeholder="Buscar Martino, New Rock, Upstairs, Frankie..." 
+                        data-i18n-placeholder="searchPlaceholder"
+                        oninput="handleSearch(this.value)"
+                        class="w-full bg-[#121212] border border-brand-gold/25 rounded-xl pl-8 pr-7 py-1.5 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-brand-gold"
+                    >
+                    <button id="clear-search-btn-mobile" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Mobile View Segmented Control (Lugares | Mapa | Ambos) -->
+                <div class="flex lg:hidden items-center bg-[#141414] p-0.5 rounded-xl border border-brand-gold/25 flex-shrink-0">
+                    <button 
+                        id="view-mobile-cards-btn" 
+                        onclick="setViewMode('cards')" 
+                        title="Ver Tarjetas"
+                        class="px-2 py-1 rounded-lg text-xs font-medium transition-all nav-tab-active flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-grip text-[10px]"></i>
+                        <span class="text-[10px] font-bold" data-i18n="viewList">Lugares</span>
+                    </button>
+                    <button 
+                        id="view-mobile-map-btn" 
+                        onclick="setViewMode('map')" 
+                        title="Ver Mapa"
+                        class="px-2 py-1 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-map text-[10px]"></i>
+                        <span class="text-[10px] font-medium" data-i18n="viewMap">Mapa</span>
+                    </button>
+                    <button 
+                        id="view-mobile-split-btn" 
+                        onclick="setViewMode('split')" 
+                        title="Ambos"
+                        class="px-2 py-1 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-columns text-[10px]"></i>
+                        <span class="text-[10px] font-medium" data-i18n="viewBoth">Ambos</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Direct 4-Hotspot Selection Chips -->
-            <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar">
-                <button onclick="setSpotFilter('all')" class="category-chip px-3.5 py-2 rounded-xl border border-brand-gold/40 bg-brand-gold/25 text-brand-goldLight font-bold whitespace-nowrap flex items-center gap-1.5 active-chip shadow-gold-sm flex-shrink-0 cursor-pointer" data-cat="all">
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 text-xs no-scrollbar select-none">
+                <button onclick="setSpotFilter('all')" class="category-chip px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border border-brand-gold/40 bg-brand-gold/25 text-brand-goldLight font-bold whitespace-nowrap flex items-center gap-1.5 active-chip shadow-gold-sm flex-shrink-0 cursor-pointer text-[11px] sm:text-xs" data-cat="all">
                     <span data-i18n="catAll">✨ Ver los 4 Hotspots</span>
                 </button>
-                <button onclick="setSpotFilter('martino-wines')" class="category-chip px-3.5 py-2 rounded-xl border border-gray-800 bg-[#141414] text-gray-300 hover:text-white hover:border-brand-gold/40 whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer" data-cat="martino-wines">
+                <button onclick="setSpotFilter('martino-wines')" class="category-chip px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border border-gray-800 bg-[#141414] text-gray-300 hover:text-white hover:border-brand-gold/40 whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer text-[11px] sm:text-xs" data-cat="martino-wines">
                     <span data-i18n="catMartino">🍷 Martino Wines</span>
                 </button>
-                <button onclick="setSpotFilter('fiesta-new-rock')" class="category-chip px-3.5 py-2 rounded-xl border border-gray-800 bg-[#141414] text-gray-300 hover:text-white hover:border-brand-gold/40 whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer" data-cat="fiesta-new-rock">
+                <button onclick="setSpotFilter('fiesta-new-rock')" class="category-chip px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border border-gray-800 bg-[#141414] text-gray-300 hover:text-white hover:border-brand-gold/40 whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer text-[11px] sm:text-xs" data-cat="fiesta-new-rock">
                     <span data-i18n="catNewRock">🎸 La New Rock</span>
                     <span class="hidden lg:inline text-[10px] text-amber-300/80 font-normal"> • La más icónica</span>
                 </button>
-                <button onclick="setSpotFilter('la-upstairs')" class="category-chip px-3.5 py-2 rounded-xl border border-gray-800 bg-[#141414] text-gray-300 hover:text-white hover:border-brand-gold/40 whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer" data-cat="la-upstairs">
+                <button onclick="setSpotFilter('la-upstairs')" class="category-chip px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border border-gray-800 bg-[#141414] text-gray-300 hover:text-white hover:border-brand-gold/40 whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer text-[11px] sm:text-xs" data-cat="la-upstairs">
                     <span data-i18n="catUpstairs">🍸 La Upstairs</span>
                     <span class="hidden lg:inline text-[10px] text-blue-300/80 font-normal"> • La más top</span>
                 </button>
-                <button onclick="setSpotFilter('frankie-reserva')" class="category-chip px-3.5 py-2 rounded-xl border border-gray-800 bg-[#141414] text-gray-300 hover:text-white hover:border-brand-gold/40 whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer" data-cat="frankie-reserva">
+                <button onclick="setSpotFilter('frankie-reserva')" class="category-chip px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border border-gray-800 bg-[#141414] text-gray-300 hover:text-white hover:border-brand-gold/40 whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer text-[11px] sm:text-xs" data-cat="frankie-reserva">
                     <span data-i18n="catFrankie">🍻 Frankie en La Reserva Bar</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- 4. MAIN SPLIT INTERFACE -->
-    <main class="flex-1 flex flex-col relative overflow-hidden" style="min-height: calc(100vh - 138px); height: calc(100vh - 138px);">
+    <!-- 4. MAIN INTERFACE (FULL RESPONSIVE & DYNAMIC VIEWPORT) -->
+    <main class="flex-1 w-full min-h-0 relative overflow-hidden flex flex-col">
 
-        <div id="main-container" class="flex-1 w-full h-full flex flex-col lg:flex-row relative">
+        <div id="main-container" class="flex-1 min-h-0 w-full h-full flex flex-col lg:flex-row relative">
 
             <!-- MODULAR MAP PANEL -->
-            <section id="map-panel" class="w-full lg:w-1/2 xl:w-7/12 h-1/2 lg:h-full relative bg-[#090909] border-b lg:border-b-0 lg:border-r border-brand-gold/20 flex flex-col order-1 lg:order-1 overflow-hidden">
+            <section id="map-panel" class="w-full lg:w-1/2 xl:w-7/12 h-1/2 lg:h-full relative bg-[#090909] border-b lg:border-b-0 lg:border-r border-brand-gold/20 flex flex-col order-1 lg:order-1 overflow-hidden min-h-0">
                 
                 <!-- DEDICATED MAP HEADER TOOLBAR -->
-                <div class="h-10 bg-[#121212] border-b border-brand-gold/25 px-3 flex items-center justify-between z-20 flex-shrink-0 select-none">
+                <div class="h-10 bg-[#121212] border-b border-brand-gold/25 px-2.5 sm:px-3 flex items-center justify-between z-20 flex-shrink-0 select-none">
                     
-                    <!-- Tile Switcher (100% Free OpenStreetMap & Without API) -->
-                    <div class="flex items-center gap-1">
-                        <button id="tile-dark-btn" onclick="setTileStyle('dark')" class="px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-bold transition-all bg-brand-gold/25 text-brand-goldLight border border-brand-gold/50 flex items-center gap-1">
+                    <!-- Free Map Layer Switcher (Dark VIP / Urban / Warm) -->
+                    <div class="flex items-center bg-[#161616] p-0.5 rounded-lg border border-brand-gold/20 flex-shrink-0">
+                        <button id="tile-dark-btn" onclick="setTileStyle('dark')" class="px-2 sm:px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-bold transition-all bg-brand-gold/25 text-brand-goldLight border border-brand-gold/50 flex items-center gap-1 cursor-pointer">
                             <span>🌙</span> <span data-i18n="mapDark">Oscuro VIP</span>
                         </button>
-                        <button id="tile-osm-btn" onclick="setTileStyle('osm')" class="px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1">
+                        <button id="tile-osm-btn" onclick="setTileStyle('osm')" class="px-2 sm:px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1 cursor-pointer">
                             <span>🗺️</span> <span data-i18n="mapUrban">Urbano Libre</span>
                         </button>
-                        <button id="tile-hot-btn" onclick="setTileStyle('hot')" class="px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1">
+                        <button id="tile-hot-btn" onclick="setTileStyle('hot')" class="px-2 sm:px-2.5 py-1 text-[10px] sm:text-xs rounded-lg font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1 cursor-pointer">
                             <span>🌄</span> <span data-i18n="mapWarm">Cálido</span>
                         </button>
                     </div>
 
                     <!-- Map Center & Status -->
                     <div class="flex items-center gap-2">
-                        <span class="text-[10px] text-gray-400 hidden sm:inline flex items-center gap-1">
+                        <span class="text-[10px] text-gray-400 hidden sm:inline-flex items-center gap-1">
                             <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-ping"></span>
                             <span>Mendoza GPS</span>
                         </span>
-                        <button onclick="recenterMap()" title="Centrar Mendoza" class="bg-[#1c1c1c] hover:bg-[#252525] border border-brand-gold/30 text-brand-goldLight py-1 px-2.5 rounded-lg shadow hover:scale-105 active:scale-95 transition-all text-[11px] flex items-center gap-1 font-bold">
+                        <button onclick="recenterMap()" title="Centrar Mendoza" class="bg-[#1c1c1c] hover:bg-[#252525] border border-brand-gold/30 text-brand-goldLight py-1 px-2.5 rounded-lg shadow hover:scale-105 active:scale-95 transition-all text-[11px] flex items-center gap-1 font-bold cursor-pointer">
                             <i class="fa-solid fa-crosshairs text-brand-gold text-xs"></i>
                             <span data-i18n="recenterMap">Ver Todos</span>
                         </button>
@@ -400,7 +436,7 @@
                 </div>
 
                 <!-- Dedicated Map Canvas Container -->
-                <div class="flex-1 w-full h-full relative" id="map-wrapper">
+                <div class="flex-1 w-full h-full relative min-h-0" id="map-wrapper">
                     <div id="mendoza-map"></div>
                     <!-- Discreet zero-cost / no-api guarantee & attribution badge -->
                     <div class="absolute bottom-1 right-2 z-[400] pointer-events-none text-[9px] sm:text-[10px] text-gray-300/90 bg-black/80 px-2.5 py-1 rounded-md backdrop-blur border border-brand-gold/25 flex items-center gap-1.5 shadow-lg">
@@ -412,7 +448,7 @@
             </section>
 
             <!-- SPOTS LIST / CARDS FEED (Order 2) -->
-            <section id="feed-panel" class="w-full lg:w-1/2 xl:w-5/12 h-1/2 lg:h-full flex flex-col bg-[#0c0c0c] z-20 order-2 lg:order-2">
+            <section id="feed-panel" class="w-full lg:w-1/2 xl:w-5/12 h-1/2 lg:h-full flex flex-col bg-[#0c0c0c] z-20 order-2 lg:order-2 min-h-0">
                 
                 <!-- Feed Header (Clean Luxury Bar) -->
                 <div class="px-4 py-2.5 bg-[#121212] border-b border-brand-gold/15 flex items-center justify-between text-xs flex-shrink-0">
@@ -427,14 +463,14 @@
                 </div>
 
                 <!-- Scrollable Cards Container -->
-                <div id="spots-list" class="flex-1 overflow-y-auto p-3 space-y-3">
+                <div id="spots-list" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-3 overscroll-contain">
                     <!-- Cards injected via JS -->
                 </div>
 
                 <!-- Footer Concierge Bar -->
                 <div class="p-2.5 bg-[#080808] border-t border-brand-gold/15 text-center text-xs flex items-center justify-between px-3.5 flex-shrink-0">
                     <span class="text-gray-400 text-[11px]" data-i18n="footerQuestion">¿Consultas directas o eventos?</span>
-                    <button onclick="openGeneralConcierge()" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1.5 transition-colors text-xs">
+                    <button onclick="openGeneralConcierge()" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1.5 transition-colors text-xs cursor-pointer">
                         <i class="fa-brands fa-whatsapp text-sm"></i>
                         <span>WhatsApp Oficial: +54 9 261 709-4195</span>
                     </button>
@@ -540,10 +576,12 @@
                 appSubtitle: "Mendoza Hotspots & Fiestas",
                 searchPlaceholder: "Buscar Martino Wines, La New Rock, La Upstairs, Frankie...",
                 createShortcut: "Crear un acceso directo a la red",
+                createShortcutMobile: "Acceso App",
                 appInstalled: "Acceso Creado",
                 viewExplore: "Explorar",
                 viewMap: "Mapa",
                 viewList: "Lugares",
+                viewBoth: "Ambos",
                 catAll: "✨ Ver los 4 Hotspots",
                 catMartino: "🍷 Martino Wines",
                 catNewRock: "🎸 La New Rock",
@@ -599,10 +637,12 @@
                 appSubtitle: "Mendoza Hotspots & Parties",
                 searchPlaceholder: "Search Martino Wines, La New Rock, La Upstairs, Frankie...",
                 createShortcut: "Create network shortcut",
+                createShortcutMobile: "Get App",
                 appInstalled: "Shortcut Added",
                 viewExplore: "Explore",
                 viewMap: "Map",
                 viewList: "Places",
+                viewBoth: "Split",
                 catAll: "✨ View all 4 Hotspots",
                 catMartino: "🍷 Martino Wines",
                 catNewRock: "🎸 La New Rock",
@@ -658,10 +698,12 @@
                 appSubtitle: "Mendoza Hotspots & Festas",
                 searchPlaceholder: "Buscar Martino Wines, La New Rock, La Upstairs, Frankie...",
                 createShortcut: "Criar atalho para a rede",
+                createShortcutMobile: "Obter App",
                 appInstalled: "Atalho Criado",
                 viewExplore: "Explorar",
                 viewMap: "Mapa",
                 viewList: "Locais",
+                viewBoth: "Ambos",
                 catAll: "✨ Ver os 4 Hotspots",
                 catMartino: "🍷 Martino Wines",
                 catNewRock: "🎸 La New Rock",
@@ -1853,9 +1895,18 @@ Olá! Estou entrando em contato através da Mysterik Net para confirmar a dispon
         function handleSearch(val) {
             currentFilter.search = val;
             const clearBtn = document.getElementById('clear-search-btn');
+            const clearBtnM = document.getElementById('clear-search-btn-mobile');
+            const input = document.getElementById('search-input');
+            const inputM = document.getElementById('search-input-mobile');
+            if (input && input.value !== val) input.value = val;
+            if (inputM && inputM.value !== val) inputM.value = val;
             if (clearBtn) {
                 if (val) clearBtn.classList.remove('hidden');
                 else clearBtn.classList.add('hidden');
+            }
+            if (clearBtnM) {
+                if (val) clearBtnM.classList.remove('hidden');
+                else clearBtnM.classList.add('hidden');
             }
             renderSpotsList();
             renderMapPins();
@@ -1927,25 +1978,34 @@ Olá! Estou entrando em contato através da Mysterik Net para confirmar a dispon
             const btnSplit = document.getElementById('view-split-btn');
             const btnMap = document.getElementById('view-map-btn');
             const btnCards = document.getElementById('view-cards-btn');
+            const btnMobileCards = document.getElementById('view-mobile-cards-btn');
+            const btnMobileMap = document.getElementById('view-mobile-map-btn');
+            const btnMobileSplit = document.getElementById('view-mobile-split-btn');
 
             [btnSplit, btnMap, btnCards].forEach(b => {
-                b.className = 'p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1';
+                if (b) b.className = 'p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1 cursor-pointer';
+            });
+            [btnMobileCards, btnMobileMap, btnMobileSplit].forEach(b => {
+                if (b) b.className = 'px-2 py-1 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all flex items-center gap-1 cursor-pointer';
             });
 
             if (mode === 'split') {
                 mapPanel.classList.remove('hidden');
                 feedPanel.classList.remove('hidden', 'w-full');
                 feedPanel.classList.add('w-full', 'lg:w-1/2', 'xl:w-5/12');
-                btnSplit.className = 'p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium transition-all nav-tab-active flex items-center gap-1';
+                if (btnSplit) btnSplit.className = 'p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium transition-all nav-tab-active flex items-center gap-1 cursor-pointer';
+                if (btnMobileSplit) btnMobileSplit.className = 'px-2 py-1 rounded-lg text-xs font-medium transition-all nav-tab-active flex items-center gap-1 cursor-pointer';
             } else if (mode === 'map') {
                 feedPanel.classList.add('hidden');
                 mapPanel.classList.remove('hidden');
-                btnMap.className = 'p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium transition-all nav-tab-active flex items-center gap-1';
+                if (btnMap) btnMap.className = 'p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium transition-all nav-tab-active flex items-center gap-1 cursor-pointer';
+                if (btnMobileMap) btnMobileMap.className = 'px-2 py-1 rounded-lg text-xs font-medium transition-all nav-tab-active flex items-center gap-1 cursor-pointer';
             } else if (mode === 'cards') {
                 mapPanel.classList.add('hidden');
                 feedPanel.classList.remove('hidden', 'lg:w-1/2', 'xl:w-5/12');
                 feedPanel.classList.add('w-full');
-                btnCards.className = 'p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium transition-all nav-tab-active flex items-center gap-1';
+                if (btnCards) btnCards.className = 'p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium transition-all nav-tab-active flex items-center gap-1 cursor-pointer';
+                if (btnMobileCards) btnMobileCards.className = 'px-2 py-1 rounded-lg text-xs font-medium transition-all nav-tab-active flex items-center gap-1 cursor-pointer';
             }
 
             setTimeout(ensureMapLayout, 200);
