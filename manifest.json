@@ -1,7 +1,7 @@
 {
-  "name": "Mysterik Net • Mendoza",
+  "name": "Mysterik Net • Mendoza Hotspots & Fiestas",
   "short_name": "Mysterik Net",
-  "description": "Mapa exclusivo de experiencias, reservas y fiestas icónicas en Mendoza con Mysterik Net.",
+  "description": "Plataforma exclusiva de experiencias, reservas directas y fiestas icónicas en Mendoza: Martino Wines, La New Rock, La Upstairs y Frankie en La Reserva.",
   "id": "mysterik-net-mendoza",
   "start_url": "./index.html",
   "scope": "./",
@@ -9,7 +9,8 @@
   "orientation": "portrait",
   "background_color": "#070707",
   "theme_color": "#070707",
-  "categories": ["entertainment", "travel", "lifestyle"],
+  "lang": "es",
+  "categories": ["entertainment", "travel", "lifestyle", "nightlife"],
   "icons": [
     {
       "src": "logomysterik.png",
@@ -22,6 +23,36 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Martino Wines",
+      "short_name": "Martino Wines",
+      "description": "Bodega Boutique & Restaurante en Luján de Cuyo",
+      "url": "./index.html#martino-wines",
+      "icons": [{ "src": "martino-logo.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "La New Rock",
+      "short_name": "New Rock",
+      "description": "La fiesta más icónica de Mendoza",
+      "url": "./index.html#fiesta-new-rock",
+      "icons": [{ "src": "logomysterik.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "La Upstairs",
+      "short_name": "Upstairs",
+      "description": "Rooftop Sheraton Piso 17 • La fiesta más top",
+      "url": "./index.html#la-upstairs",
+      "icons": [{ "src": "logomysterik.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Frankie en La Reserva",
+      "short_name": "Frankie",
+      "description": "Bar Urbano, Tapas & Previa frente al Sheraton",
+      "url": "./index.html#frankie-reserva",
+      "icons": [{ "src": "logomysterik.png", "sizes": "96x96" }]
     }
   ]
 }

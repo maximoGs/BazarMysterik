@@ -5,14 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Mysterik Net • Mendoza Hotspots & Fiestas</title>
     
-    <!-- Meta SEO & Social Graph -->
-    <meta name="description" content="Guía exclusiva de experiencias en Mendoza: Bodega Martino Wines, Fiesta New Rock, Upstairs Rooftop Sheraton y La Frankie en La Reserva. Reservas directas por WhatsApp con Mysterik Net.">
+    <!-- Meta SEO & Open Graph Social Cards -->
+    <meta name="description" content="Guía exclusiva de experiencias y fiestas en Mendoza: Bodega Martino Wines, Fiesta New Rock, Upstairs Rooftop Sheraton y Frankie en La Reserva. Reservas oficiales por WhatsApp con Mysterik Net.">
+    <meta name="keywords" content="Mendoza, Bodega Martino Wines, La New Rock, La Upstairs, Frankie La Reserva, fiestas mendoza, reservas whatsapp mendoza, hotspots mendoza">
+    <meta name="author" content="Mysterik Net">
     <meta name="theme-color" content="#070707">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Mysterik Net">
 
-    <!-- Anti-Cache Meta Tags to guarantee fresh loads -->
+    <!-- Open Graph (WhatsApp, Facebook, LinkedIn) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Mysterik Net">
+    <meta property="og:title" content="Mysterik Net • Mendoza Hotspots & Fiestas">
+    <meta property="og:description" content="Las 4 experiencias y fiestas más icónicas de Mendoza: Martino Wines, La New Rock, La Upstairs y Frankie en La Reserva. Reservas directas y mapa en vivo.">
+    <meta property="og:image" content="logomysterik.png">
+    <meta property="og:locale" content="es_AR">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mysterik Net • Mendoza Hotspots & Fiestas">
+    <meta name="twitter:description" content="Explora, geolocaliza y reserva en los 4 hotspots más exclusivos de Mendoza.">
+    <meta name="twitter:image" content="logomysterik.png">
+
+    <!-- Fresh Load Control -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -59,8 +75,9 @@
                     },
                     boxShadow: {
                         'gold-glow': '0 0 25px rgba(212, 175, 55, 0.25)',
+                        'gold-sm': '0 0 12px rgba(212, 175, 55, 0.2)',
                         'gold-lg': '0 10px 35px -10px rgba(212, 175, 55, 0.35)',
-                        'pin-glow': '0 0 15px rgba(212, 175, 55, 0.8), 0 4px 12px rgba(0,0,0,0.6)'
+                        'pin-glow': '0 0 16px rgba(212, 175, 55, 0.8), 0 4px 12px rgba(0,0,0,0.6)'
                     }
                 }
             }
@@ -126,6 +143,17 @@
             z-index: 1;
         }
 
+        /* Luxury GPU-Accelerated VIP Night Mode for OpenStreetMap */
+        .osm-dark-tiles .leaflet-tile-pane {
+            filter: brightness(0.68) invert(1) contrast(2.6) hue-rotate(205deg) saturate(0.35);
+            -webkit-filter: brightness(0.68) invert(1) contrast(2.6) hue-rotate(205deg) saturate(0.35);
+            transition: filter 0.4s ease;
+        }
+
+        .leaflet-tile-pane {
+            transition: filter 0.4s ease;
+        }
+
         .leaflet-container {
             font-family: 'Plus Jakarta Sans', sans-serif !important;
             background: #111111 !important;
@@ -134,8 +162,6 @@
         #spots-list {
             -webkit-overflow-scrolling: touch;
         }
-
-
 
         @keyframes pinBounce {
             0%, 100% { transform: translateY(0); }
@@ -405,12 +431,22 @@
                 <!-- DEDICATED MAP HEADER TOOLBAR -->
                 <div class="h-10 bg-[#121212] border-b border-brand-gold/25 px-2.5 sm:px-3 flex items-center justify-between z-20 flex-shrink-0 select-none">
                     
-                    <!-- OpenStreetMap Mendoza Layer Indicator -->
+                    <!-- OpenStreetMap Mendoza Layer Indicator + Night Mode Switcher -->
                     <div class="flex items-center gap-2">
                         <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-gold/15 border border-brand-gold/30 text-brand-goldLight text-[11px] font-semibold">
                             <span class="text-xs">🌄</span>
                             <span class="font-cinzel tracking-wider text-[10px] sm:text-xs uppercase" data-i18n="mapWarmTitle">Mapa Mendoza</span>
                         </div>
+
+                        <!-- VIP Night Mode / Day Mode Toggle -->
+                        <button 
+                            id="btn-toggle-map-theme" 
+                            onclick="toggleMapNightMode()" 
+                            title="Conmutar Modo Noche VIP / Día" 
+                            class="px-2.5 py-1 rounded-lg bg-[#1a1a1a] hover:bg-[#252525] border border-brand-gold/30 text-brand-goldLight text-[10px] sm:text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer">
+                            <span id="map-theme-icon">🌙</span>
+                            <span id="map-theme-text" data-i18n="mapNightMode">Noche VIP</span>
+                        </button>
                     </div>
 
                     <!-- Map Center & Status -->
@@ -429,7 +465,21 @@
 
                 <!-- Dedicated Map Canvas Container -->
                 <div class="flex-1 w-full h-full relative min-h-0" id="map-wrapper">
-                    <div id="mendoza-map"></div>
+                    <div id="mendoza-map" class="osm-dark-tiles"></div>
+                    
+                    <!-- Floating Map Action Controls (Zoom in, Zoom out, Recenter) -->
+                    <div class="absolute top-3 right-3 z-[400] flex flex-col gap-1.5 select-none">
+                        <button onclick="mapZoomIn()" title="Acercar mapa" class="w-8 h-8 rounded-lg bg-black/85 hover:bg-black text-brand-gold border border-brand-gold/40 flex items-center justify-center text-sm font-bold shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                        <button onclick="mapZoomOut()" title="Alejar mapa" class="w-8 h-8 rounded-lg bg-black/85 hover:bg-black text-brand-gold border border-brand-gold/40 flex items-center justify-center text-sm font-bold shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                        <button onclick="recenterMap()" title="Centrar mapa en Mendoza" class="w-8 h-8 rounded-lg bg-black/85 hover:bg-black text-brand-gold border border-brand-gold/40 flex items-center justify-center text-xs font-bold shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer">
+                            <i class="fa-solid fa-crosshairs"></i>
+                        </button>
+                    </div>
+
                     <!-- Discreet zero-cost / no-api guarantee & attribution badge -->
                     <div class="absolute bottom-1 right-2 z-[400] pointer-events-none text-[9px] sm:text-[10px] text-gray-300/90 bg-black/80 px-2.5 py-1 rounded-md backdrop-blur border border-brand-gold/25 flex items-center gap-1.5 shadow-lg">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
@@ -442,15 +492,17 @@
             <!-- SPOTS LIST / CARDS FEED (Order 2) -->
             <section id="feed-panel" class="w-full lg:w-1/2 xl:w-5/12 h-1/2 lg:h-full flex flex-col bg-[#0c0c0c] z-20 order-2 lg:order-2 min-h-0">
                 
-                <!-- Feed Header (Clean Luxury Bar) -->
-                <div class="px-4 py-2.5 bg-[#121212] border-b border-brand-gold/15 flex items-center justify-between text-xs flex-shrink-0">
+                <!-- Feed Header (Clean Luxury Bar with GPS Distance Action) -->
+                <div class="px-3.5 py-2.5 bg-[#121212] border-b border-brand-gold/15 flex items-center justify-between text-xs flex-shrink-0">
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-brand-gold inline-block animate-ping"></span>
                         <span class="font-cinzel text-brand-gold font-bold tracking-wider text-[11px] sm:text-xs uppercase" data-i18n="feedHeading">Red Mysterik Net • Hotspots Oficiales</span>
                     </div>
-                    <div class="flex items-center gap-1.5 text-[11px] text-brand-goldLight/80">
-                        <i class="fa-solid fa-award text-brand-gold text-xs"></i>
-                        <span class="font-medium">Mendoza</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="requestUserLocation()" id="btn-user-dist" title="Calcular distancia GPS" class="px-2 py-0.5 rounded-lg bg-brand-gold/10 hover:bg-brand-gold/25 border border-brand-gold/30 text-brand-goldLight text-[10px] flex items-center gap-1 font-semibold transition-all cursor-pointer">
+                            <i class="fa-solid fa-location-crosshairs text-brand-gold text-[10px]"></i>
+                            <span id="btn-user-dist-text" data-i18n="myDistance">Mi Distancia</span>
+                        </button>
                     </div>
                 </div>
 
@@ -476,10 +528,15 @@
     <div id="detail-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
         <div id="detail-modal-card" class="bg-[#121212] border border-brand-gold/40 rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300 relative my-auto">
             
-            <!-- Close Button -->
-            <button onclick="closeDetailModal()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/70 hover:bg-black text-brand-gold border border-brand-gold/30 flex items-center justify-center text-sm transition-all hover:scale-110">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+            <!-- Modal Header Actions: Share & Close -->
+            <div class="absolute top-4 right-4 z-20 flex items-center gap-2">
+                <button onclick="shareCurrentModalSpot(event)" title="Compartir experiencia" class="w-9 h-9 rounded-full bg-black/70 hover:bg-black text-brand-gold border border-brand-gold/30 flex items-center justify-center text-sm transition-all hover:scale-110 cursor-pointer">
+                    <i class="fa-solid fa-share-nodes"></i>
+                </button>
+                <button onclick="closeDetailModal()" title="Cerrar" class="w-9 h-9 rounded-full bg-black/70 hover:bg-black text-brand-gold border border-brand-gold/30 flex items-center justify-center text-sm transition-all hover:scale-110 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
 
             <!-- Scrollable Modal Content -->
             <div class="overflow-y-auto flex-1 p-0" id="modal-content-container">
@@ -500,10 +557,10 @@
                 Para acceder a las reservas de bodegas, fiestas y coctelería en Mendoza, por favor confirma que eres mayor de edad (+18 años).
             </p>
             <div class="flex flex-col gap-2.5">
-                <button onclick="confirmAge(true)" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-gold via-amber-400 to-brand-goldDark text-black font-extrabold text-xs uppercase tracking-wider shadow-gold-glow hover:brightness-110 transition-all" data-i18n="ageConfirmBtn">
+                <button onclick="confirmAge(true)" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-gold via-amber-400 to-brand-goldDark text-black font-extrabold text-xs uppercase tracking-wider shadow-gold-glow hover:brightness-110 transition-all cursor-pointer" data-i18n="ageConfirmBtn">
                     ✅ Soy mayor de 18 años
                 </button>
-                <button onclick="confirmAge(false)" class="w-full py-2.5 rounded-xl bg-[#1d1d1d] hover:bg-[#252525] text-gray-400 hover:text-white text-xs transition-all" data-i18n="ageDenyBtn">
+                <button onclick="confirmAge(false)" class="w-full py-2.5 rounded-xl bg-[#1d1d1d] hover:bg-[#252525] text-gray-400 hover:text-white text-xs transition-all cursor-pointer" data-i18n="ageDenyBtn">
                     Salir / Menor de 18
                 </button>
             </div>
@@ -513,7 +570,7 @@
     <!-- PWA AUTOMATED CREAR ACCESO DIRECTO MODAL -->
     <div id="install-guide-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
         <div class="bg-[#141414] border border-brand-gold/40 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl relative">
-            <button onclick="closeInstallGuideModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+            <button onclick="closeInstallGuideModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white cursor-pointer">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
             <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-gold/30 to-brand-goldDark/20 border border-brand-gold flex items-center justify-center mx-auto mb-3 text-brand-gold text-2xl shadow-gold-glow">
@@ -539,7 +596,7 @@
                 </div>
             </div>
 
-            <button onclick="closeInstallGuideModal()" class="w-full py-3 bg-gradient-to-r from-brand-gold to-brand-goldDark text-black font-extrabold text-xs uppercase tracking-wider rounded-xl hover:brightness-110 shadow-gold-sm transition-all" data-i18n="understoodBtn">
+            <button onclick="closeInstallGuideModal()" class="w-full py-3 bg-gradient-to-r from-brand-gold to-brand-goldDark text-black font-extrabold text-xs uppercase tracking-wider rounded-xl hover:brightness-110 shadow-gold-sm transition-all cursor-pointer" data-i18n="understoodBtn">
                 ¡Entendido!
             </button>
         </div>
@@ -553,9 +610,6 @@
 
     <!-- JAVASCRIPT APPLICATION CORE -->
     <script>
-        /**
-         * I18N TRANSLATIONS DICTIONARY (ES, EN, PT)
-         */
         /**
          * I18N TRANSLATIONS DICTIONARY (ES, EN, PT)
          */
@@ -582,7 +636,8 @@
                 feedHeading: "Red Mysterik Net • Hotspots Oficiales",
                 recenterMap: "Ver Todos",
                 mapWarmTitle: "Mapa Mendoza",
-                mapWarm: "Cálido",
+                mapNightMode: "Noche VIP",
+                mapDayMode: "Modo Día",
                 mapFreeBadge: "100% Libre • OpenStreetMap (Sin Costo / Sin API)",
                 spotsCountLabel: "hotspots oficiales de élite",
                 footerQuestion: "¿Consultas directas o eventos?",
@@ -609,6 +664,12 @@
                 specialNotesPlaceholder: "Cumpleaños, mesa con vista, celiaquía, etc. (opcional)",
                 generatedMessageLabel: "Mensaje generado automáticamente:",
                 sendWhatsappBtn: "Enviar Reserva por WhatsApp",
+                copyMessage: "Copiar Mensaje",
+                messageCopied: "✅ ¡Mensaje copiado para enviar por cualquier vía!",
+                shareSpot: "Compartir",
+                shareCopied: "🔗 ¡Enlace copiado al portapapeles!",
+                myDistance: "Mi Distancia",
+                distanceActive: "📍 Distancia Activa",
                 ageModalTitle: "Verificación de Edad",
                 ageModalDesc: "Para acceder a las reservas de bodegas, fiestas y coctelería en Mendoza, por favor confirma que eres mayor de edad (+18 años).",
                 ageConfirmBtn: "✅ Soy mayor de 18 años",
@@ -642,7 +703,8 @@
                 feedHeading: "Mysterik Net • Official Hotspots",
                 recenterMap: "Show All",
                 mapWarmTitle: "Mendoza Map",
-                mapWarm: "Warm",
+                mapNightMode: "VIP Night",
+                mapDayMode: "Day Mode",
                 mapFreeBadge: "100% Free • OpenStreetMap (No Cost / No API)",
                 spotsCountLabel: "curated official hotspots",
                 footerQuestion: "Direct inquiries or private tables?",
@@ -669,6 +731,12 @@
                 specialNotesPlaceholder: "Birthday, window view, dietary requests, etc. (optional)",
                 generatedMessageLabel: "Automatically generated message:",
                 sendWhatsappBtn: "Send Reservation via WhatsApp",
+                copyMessage: "Copy Message",
+                messageCopied: "✅ Message copied to clipboard!",
+                shareSpot: "Share",
+                shareCopied: "🔗 Link copied to clipboard!",
+                myDistance: "My Distance",
+                distanceActive: "📍 Distance Active",
                 ageModalTitle: "Age Verification",
                 ageModalDesc: "To access curated wineries, parties, and cocktail lounges in Mendoza, please confirm you are 18+ years old.",
                 ageConfirmBtn: "✅ I am 18+ years old",
@@ -702,7 +770,8 @@
                 feedHeading: "Rede Mysterik Net • Hotspots Oficiais",
                 recenterMap: "Ver Todos",
                 mapWarmTitle: "Mapa Mendoza",
-                mapWarm: "Quente",
+                mapNightMode: "Noite VIP",
+                mapDayMode: "Modo Dia",
                 mapFreeBadge: "100% Livre • OpenStreetMap (Sem Custo / Sem API)",
                 spotsCountLabel: "hotspots oficiais de elite",
                 footerQuestion: "Dúvidas ou reservas especiais?",
@@ -729,6 +798,12 @@
                 specialNotesPlaceholder: "Aniversário, mesa com vista, etc. (opcional)",
                 generatedMessageLabel: "Mensagem gerada automaticamente:",
                 sendWhatsappBtn: "Enviar Reserva por WhatsApp",
+                copyMessage: "Copiar Mensagem",
+                messageCopied: "✅ Mensagem copiada com sucesso!",
+                shareSpot: "Compartilhar",
+                shareCopied: "🔗 Link copiado para a área de transferência!",
+                myDistance: "Minha Distância",
+                distanceActive: "📍 Distância Ativa",
                 ageModalTitle: "Verificação de Idade",
                 ageModalDesc: "Para acessar reservas de vinícolas, festas e coquetelaria em Mendoza, confirme que você é maior de 18 anos.",
                 ageConfirmBtn: "✅ Tenho mais de 18 anos",
@@ -745,6 +820,7 @@
         let currentLang = localStorage.getItem('mysterik_lang') || 'es';
         let deferredPrompt = null;
         let isAgeVerified = localStorage.getItem('mysterik_age_verified') === 'true';
+        let userLocation = null;
 
         /**
          * REGISTER SERVICE WORKER & CACHE PURGE
@@ -760,7 +836,7 @@
             if ('caches' in window) {
                 caches.keys().then(cacheNames => {
                     cacheNames.forEach(cacheName => {
-                        if (cacheName !== 'mysterik-cache-v6') {
+                        if (cacheName !== 'mysterik-cache-v8' && cacheName !== 'mysterik-tiles-v1') {
                             caches.delete(cacheName);
                         }
                     });
@@ -947,7 +1023,7 @@
         let map = null;
         let markersLayer = null;
         let activeTileLayer = null;
-        let currentTileTheme = 'dark';
+        let isMapNightMode = localStorage.getItem('mysterik_map_theme') !== 'day';
 
         // Custom Reservation State
         let reservationForm = {
@@ -984,6 +1060,9 @@
 
             markersLayer = L.layerGroup().addTo(map);
 
+            // Apply Night / Day mode initial state
+            applyMapThemeUI();
+
             renderMapPins();
             ensureMapLayout();
 
@@ -1001,11 +1080,47 @@
         }
 
         /**
-         * Tile Style Switcher (100% Free OpenStreetMap & No API Key)
+         * Map Zoom Helpers
          */
-        function setTileStyle(theme) {
-            // Capa activa: OpenStreetMap Humanitario cálido 100% libre y estable
-            ensureMapLayout();
+        function mapZoomIn() {
+            if (map) map.zoomIn();
+        }
+
+        function mapZoomOut() {
+            if (map) map.zoomOut();
+        }
+
+        /**
+         * Toggle Night / Day Mode on Leaflet Map
+         */
+        function toggleMapNightMode() {
+            isMapNightMode = !isMapNightMode;
+            localStorage.setItem('mysterik_map_theme', isMapNightMode ? 'dark' : 'day');
+            applyMapThemeUI();
+            const t = I18N[currentLang];
+            showToast(isMapNightMode ? '🌙 ' + (t.mapNightMode || 'Noche VIP') : '☀️ ' + (t.mapDayMode || 'Modo Día'), '🗺️');
+        }
+
+        function applyMapThemeUI() {
+            const mapEl = document.getElementById('mendoza-map');
+            const themeIcon = document.getElementById('map-theme-icon');
+            const themeText = document.getElementById('map-theme-text');
+            const t = I18N[currentLang];
+
+            if (mapEl) {
+                if (isMapNightMode) {
+                    mapEl.classList.add('osm-dark-tiles');
+                } else {
+                    mapEl.classList.remove('osm-dark-tiles');
+                }
+            }
+
+            if (themeIcon) {
+                themeIcon.textContent = isMapNightMode ? '🌙' : '☀️';
+            }
+            if (themeText) {
+                themeText.textContent = isMapNightMode ? (t.mapNightMode || 'Noche VIP') : (t.mapDayMode || 'Modo Día');
+            }
         }
 
         /**
@@ -1068,15 +1183,14 @@
                             <i class="fa-solid fa-location-dot text-[10px] text-brand-gold"></i> ${spot.zoneLabel}
                         </p>
                         
-                        <div class="grid grid-cols-2 gap-1.5 pt-1">
-                            <button onclick="openDetailModal('${spot.id}')" class="py-1.5 px-2 bg-gradient-to-r from-brand-gold to-brand-goldDark text-black text-xs font-bold rounded-lg hover:brightness-110 transition-all flex items-center justify-center gap-1 shadow-gold-sm">
+                        <div class="grid grid-cols-4 gap-1.5 pt-1">
+                            <button onclick="openDetailModal('${spot.id}')" class="col-span-3 py-1.5 px-2 bg-gradient-to-r from-brand-gold to-brand-goldDark text-black text-xs font-bold rounded-lg hover:brightness-110 transition-all flex items-center justify-center gap-1 shadow-gold-sm cursor-pointer">
                                 <i class="fa-brands fa-whatsapp text-emerald-950 text-xs"></i>
-                                <span>${t.viewCardAndBook}</span>
+                                <span class="truncate">${t.viewCardAndBook}</span>
                             </button>
-                            <a href="${spot.mapsUrl}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2 bg-[#1f1f1f] text-gray-200 text-xs font-semibold rounded-lg hover:text-white border border-gray-700 flex items-center justify-center gap-1">
-                                <i class="fa-solid fa-location-arrow text-brand-gold text-[10px]"></i>
-                                <span>Maps</span>
-                            </a>
+                            <button onclick="shareSpot('${spot.id}', event)" title="${t.shareSpot}" class="col-span-1 py-1.5 px-2 bg-[#1f1f1f] text-brand-gold hover:text-white border border-brand-gold/30 rounded-lg flex items-center justify-center text-xs transition-colors cursor-pointer">
+                                <i class="fa-solid fa-share-nodes"></i>
+                            </button>
                         </div>
                     </div>
                 `;
@@ -1125,6 +1239,49 @@
         }
 
         /**
+         * Calculate Haversine Distance in km
+         */
+        function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+            const R = 6371; // km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        /**
+         * Request User GPS Location
+         */
+        function requestUserLocation() {
+            const btnText = document.getElementById('btn-user-dist-text');
+            const t = I18N[currentLang];
+            if (!navigator.geolocation) {
+                showToast('Geolocalización no soportada en este navegador', '⚠️');
+                return;
+            }
+            if (btnText) btnText.textContent = 'Calculando...';
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    userLocation = {
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude
+                    };
+                    if (btnText) btnText.textContent = t.distanceActive || '📍 Distancia Activa';
+                    showToast('📍 Tu ubicación fue detectada. Distancias calculadas.', '✨');
+                    renderSpotsList();
+                },
+                (err) => {
+                    if (btnText) btnText.textContent = t.myDistance || 'Mi Distancia';
+                    showToast('No se pudo obtener ubicación GPS (permiso no concedido)', '⚠️');
+                },
+                { timeout: 10000, enableHighAccuracy: true }
+            );
+        }
+
+        /**
          * Render Cards List
          */
         function renderSpotsList() {
@@ -1140,7 +1297,7 @@
                         </div>
                         <h4 class="font-cinzel text-lg text-white font-bold mb-1">Sin resultados</h4>
                         <p class="text-xs text-gray-400 mb-4">Prueba limpiando la búsqueda para ver los 4 hotspots exclusivos de Mendoza.</p>
-                        <button onclick="resetFiltersAndCenter()" class="px-4 py-2 rounded-full bg-brand-gold/20 border border-brand-gold text-brand-goldLight text-xs font-bold hover:bg-brand-gold hover:text-black transition-all">
+                        <button onclick="resetFiltersAndCenter()" class="px-4 py-2 rounded-full bg-brand-gold/20 border border-brand-gold text-brand-goldLight text-xs font-bold hover:bg-brand-gold hover:text-black transition-all cursor-pointer">
                             Ver los 4 Hotspots
                         </button>
                     </div>
@@ -1150,6 +1307,8 @@
 
             listContainer.innerHTML = filtered.map(spot => {
                 const isFav = favorites.includes(spot.id);
+                const dist = userLocation ? calculateDistanceKm(userLocation.lat, userLocation.lng, spot.lat, spot.lng) : null;
+
                 return `
                     <article 
                         id="card-${spot.id}" 
@@ -1182,15 +1341,23 @@
                                                 ${spot.subtitle || spot.categoryLabel}
                                             </p>
                                         </div>
-                                        <button 
-                                            onclick="event.stopPropagation(); toggleFavorite('${spot.id}')" 
-                                            class="p-1 text-gray-400 hover:text-rose-500 transition-colors" 
-                                            title="Guardar">
-                                            <i class="${isFav ? 'fa-solid text-rose-500' : 'fa-regular'} fa-heart text-xs"></i>
-                                        </button>
+                                        <div class="flex items-center gap-1 flex-shrink-0">
+                                            <button 
+                                                onclick="event.stopPropagation(); shareSpot('${spot.id}', event)" 
+                                                class="p-1 text-gray-400 hover:text-brand-gold transition-colors cursor-pointer" 
+                                                title="${t.shareSpot}">
+                                                <i class="fa-solid fa-share-nodes text-xs"></i>
+                                            </button>
+                                            <button 
+                                                onclick="event.stopPropagation(); toggleFavorite('${spot.id}')" 
+                                                class="p-1 text-gray-400 hover:text-rose-500 transition-colors cursor-pointer" 
+                                                title="Guardar">
+                                                <i class="${isFav ? 'fa-solid text-rose-500' : 'fa-regular'} fa-heart text-xs"></i>
+                                            </button>
+                                        </div>
                                     </div>
 
-                                    <div class="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] text-gray-400 mb-1.5">
+                                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] text-gray-400 mb-1.5">
                                         <span class="text-brand-goldLight font-medium flex items-center gap-1 truncate">
                                             <i class="fa-solid fa-location-dot text-[9px] text-brand-gold"></i> ${spot.zoneLabel.split(',')[0]}
                                         </span>
@@ -1200,6 +1367,12 @@
                                         </span>
                                         <span>•</span>
                                         <span class="text-gray-300 font-mono text-[10px]">${spot.priceRange}</span>
+                                        ${dist !== null ? `
+                                            <span>•</span>
+                                            <span class="text-emerald-400 font-bold text-[10px] flex items-center gap-0.5">
+                                                <i class="fa-solid fa-location-arrow text-[8px]"></i> ${dist < 1 ? Math.round(dist * 1000) + ' m' : dist.toFixed(1) + ' km'}
+                                            </span>
+                                        ` : ''}
                                     </div>
 
                                     <p class="text-[11px] sm:text-xs text-gray-300 line-clamp-2 leading-relaxed mb-2">
@@ -1276,6 +1449,11 @@
             currentSelectedSpot = spot;
             const t = I18N[currentLang];
 
+            // Update URL hash without scroll jump
+            if (history.replaceState) {
+                history.replaceState(null, null, '#' + spotId);
+            }
+
             // Reset reservation state for this venue
             reservationForm.name = '';
             reservationForm.guests = 2;
@@ -1294,7 +1472,7 @@
                     <div class="absolute inset-0 bg-gradient-to-t from-[#121212] via-black/40 to-transparent"></div>
                     
                     <!-- Floating Tags -->
-                    <div class="absolute top-4 left-4 flex flex-wrap gap-2 pr-12">
+                    <div class="absolute top-4 left-4 flex flex-wrap gap-2 pr-24">
                         <span class="px-3 py-1 rounded-full bg-black/85 backdrop-blur border border-brand-gold/50 text-xs font-bold text-brand-gold flex items-center gap-1.5 shadow-lg">
                             <span>${spot.icon}</span>
                             <span>${spot.categoryLabel}</span>
@@ -1305,7 +1483,7 @@
                     </div>
 
                     ${spot.logo ? `
-                        <div class="absolute top-4 right-14 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-black/90 p-1 border border-brand-gold/50 shadow-gold-glow backdrop-blur flex items-center justify-center">
+                        <div class="absolute top-4 right-24 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-black/90 p-1 border border-brand-gold/50 shadow-gold-glow backdrop-blur flex items-center justify-center">
                             <img src="${spot.logo}" alt="Logo" class="w-full h-full object-contain">
                         </div>
                     ` : ''}
@@ -1337,7 +1515,7 @@
                 ${spot.gallery && spot.gallery.length > 1 ? `
                     <div class="flex gap-2 px-5 pt-3 overflow-x-auto no-scrollbar">
                         ${spot.gallery.map((img) => `
-                            <button onclick="document.getElementById('detail-main-img').src='${img}'" class="w-16 h-12 rounded-lg overflow-hidden border border-brand-gold/30 hover:border-brand-gold flex-shrink-0 transition-all">
+                            <button onclick="document.getElementById('detail-main-img').src='${img}'" class="w-16 h-12 rounded-lg overflow-hidden border border-brand-gold/30 hover:border-brand-gold flex-shrink-0 transition-all cursor-pointer">
                                 <img src="${img}" class="w-full h-full object-cover">
                             </button>
                         `).join('')}
@@ -1458,14 +1636,14 @@
                                     <span>${t.numberOfGuests}</span>
                                 </label>
                                 <div class="flex items-center bg-[#181818] border border-brand-gold/30 rounded-xl p-1 justify-between">
-                                    <button onclick="updateGuests(-1)" class="w-9 h-9 rounded-lg bg-[#242424] hover:bg-brand-gold hover:text-black text-brand-gold font-bold text-sm transition-all flex items-center justify-center">
+                                    <button onclick="updateGuests(-1)" class="w-9 h-9 rounded-lg bg-[#242424] hover:bg-brand-gold hover:text-black text-brand-gold font-bold text-sm transition-all flex items-center justify-center cursor-pointer">
                                         <i class="fa-solid fa-minus"></i>
                                     </button>
                                     <div class="text-center">
                                         <span id="booking-guests-count" class="font-bold text-sm text-white font-mono">2</span>
                                         <span class="text-[10px] text-gray-400 block -mt-1">${t.personsLabel}</span>
                                     </div>
-                                    <button onclick="updateGuests(1)" class="w-9 h-9 rounded-lg bg-[#242424] hover:bg-brand-gold hover:text-black text-brand-gold font-bold text-sm transition-all flex items-center justify-center">
+                                    <button onclick="updateGuests(1)" class="w-9 h-9 rounded-lg bg-[#242424] hover:bg-brand-gold hover:text-black text-brand-gold font-bold text-sm transition-all flex items-center justify-center cursor-pointer">
                                         <i class="fa-solid fa-plus"></i>
                                     </button>
                                 </div>
@@ -1497,7 +1675,7 @@
                                     <button 
                                         type="button" 
                                         onclick="selectVenuePlan('${plan}', this)" 
-                                        class="venue-plan-btn text-left p-2.5 rounded-xl border ${idx === 0 ? 'border-brand-gold bg-brand-gold/20 text-brand-goldLight font-bold' : 'border-gray-800 bg-[#161616] text-gray-300 hover:border-brand-gold/40'} text-xs transition-all flex items-center gap-2">
+                                        class="venue-plan-btn text-left p-2.5 rounded-xl border ${idx === 0 ? 'border-brand-gold bg-brand-gold/20 text-brand-goldLight font-bold' : 'border-gray-800 bg-[#161616] text-gray-300 hover:border-brand-gold/40'} text-xs transition-all flex items-center gap-2 cursor-pointer">
                                         <i class="fa-solid fa-circle-check ${idx === 0 ? 'text-brand-gold' : 'text-gray-600'} text-xs"></i>
                                         <span class="truncate">${plan}</span>
                                     </button>
@@ -1529,13 +1707,23 @@
                             <p id="whatsapp-message-preview" class="italic text-gray-300 whitespace-pre-line leading-relaxed"></p>
                         </div>
 
-                        <!-- Big WhatsApp Submit Button -->
-                        <button 
-                            onclick="sendWhatsAppReservation()" 
-                            class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-700 hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-2xl flex items-center justify-center gap-2.5 transition-all">
-                            <i class="fa-brands fa-whatsapp text-xl"></i>
-                            <span>${t.sendWhatsappBtn}</span>
-                        </button>
+                        <!-- Big WhatsApp Submit Button & Copy Message Button -->
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1">
+                            <button 
+                                onclick="sendWhatsAppReservation()" 
+                                class="sm:col-span-3 py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-700 hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-xl flex items-center justify-center gap-2.5 transition-all cursor-pointer">
+                                <i class="fa-brands fa-whatsapp text-lg"></i>
+                                <span>${t.sendWhatsappBtn}</span>
+                            </button>
+                            <button 
+                                type="button" 
+                                onclick="copyReservationMessage()" 
+                                title="${t.copyMessage}"
+                                class="sm:col-span-1 py-3.5 px-3 rounded-xl bg-[#202020] hover:bg-[#282828] text-brand-goldLight border border-brand-gold/40 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md">
+                                <i class="fa-regular fa-copy text-sm text-brand-gold"></i>
+                                <span class="truncate">${t.copyMessage}</span>
+                            </button>
+                        </div>
 
                     </div>
 
@@ -1571,11 +1759,11 @@
         function selectVenuePlan(plan, btn) {
             reservationForm.plan = plan;
             document.querySelectorAll('.venue-plan-btn').forEach(b => {
-                b.className = 'venue-plan-btn text-left p-2.5 rounded-xl border border-gray-800 bg-[#161616] text-gray-300 hover:border-brand-gold/40 text-xs transition-all flex items-center gap-2';
+                b.className = 'venue-plan-btn text-left p-2.5 rounded-xl border border-gray-800 bg-[#161616] text-gray-300 hover:border-brand-gold/40 text-xs transition-all flex items-center gap-2 cursor-pointer';
                 const icon = b.querySelector('i');
                 if (icon) icon.className = 'fa-solid fa-circle-check text-gray-600 text-xs';
             });
-            btn.className = 'venue-plan-btn text-left p-2.5 rounded-xl border border-brand-gold bg-brand-gold/20 text-brand-goldLight font-bold text-xs transition-all flex items-center gap-2';
+            btn.className = 'venue-plan-btn text-left p-2.5 rounded-xl border border-brand-gold bg-brand-gold/20 text-brand-goldLight font-bold text-xs transition-all flex items-center gap-2 cursor-pointer';
             const icon = btn.querySelector('i');
             if (icon) icon.className = 'fa-solid fa-circle-check text-brand-gold text-xs';
             updateReservationPreview();
@@ -1632,6 +1820,23 @@ Olá! Estou entrando em contato através da Mysterik Net para confirmar a dispon
         }
 
         /**
+         * Copy Reservation Message to Clipboard
+         */
+        function copyReservationMessage() {
+            const message = generateReservationMessage();
+            const t = I18N[currentLang];
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(message).then(() => {
+                    showToast(t.messageCopied || '✅ ¡Mensaje copiado para enviar por cualquier vía!', '📋');
+                }).catch(() => {
+                    showToast('Mensaje preparado', '📋');
+                });
+            } else {
+                showToast('Mensaje preparado', '📋');
+            }
+        }
+
+        /**
          * Send WhatsApp Reservation & Copy backup
          */
         function sendWhatsAppReservation() {
@@ -1653,8 +1858,53 @@ Olá! Estou entrando em contato através da Mysterik Net para confirmar a dispon
             }, 250);
         }
 
+        /**
+         * Share Spot (Web Share API with Clipboard Fallback)
+         */
+        async function shareSpot(spotId, event) {
+            if (event) event.stopPropagation();
+            const spot = SPOTS_DATA.find(s => s.id === spotId);
+            if (!spot) return;
+
+            const t = I18N[currentLang];
+            const shareUrl = window.location.origin + window.location.pathname + '#' + spot.id;
+            const shareData = {
+                title: `${spot.name} • Mysterik Net Mendoza`,
+                text: `${spot.name} (${spot.subtitle || spot.categoryLabel}) en Mendoza. Reservas exclusivas por WhatsApp con Mysterik Net.`,
+                url: shareUrl
+            };
+
+            if (navigator.share) {
+                try {
+                    await navigator.share(shareData);
+                    return;
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        console.log('Share dismissed');
+                    }
+                }
+            }
+
+            // Fallback: Copy to clipboard
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareUrl).then(() => {
+                    showToast(t.shareCopied || '🔗 ¡Enlace copiado al portapapeles!', '📋');
+                }).catch(() => {
+                    showToast('Enlace: ' + shareUrl, '🔗');
+                });
+            } else {
+                showToast('Enlace: ' + shareUrl, '🔗');
+            }
+        }
+
+        function shareCurrentModalSpot(event) {
+            if (currentSelectedSpot) {
+                shareSpot(currentSelectedSpot.id, event);
+            }
+        }
+
         function openGeneralConcierge() {
-            const msg = `¡Hola Mysterik Net! 👋 Quisiera consultar y coordinar una experiencia especial en Mendoza (Martino Wines, Fiesta New Rock, Upstairs o La Frankie).`;
+            const msg = `¡Hola Mysterik Net! 👋 Quisiera consultar y coordinar una experiencia especial en Mendoza (Martino Wines, Fiesta New Rock, Upstairs o Frankie en La Reserva).`;
             window.open(`https://wa.me/5492617094195?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
@@ -1666,6 +1916,10 @@ Olá! Estou entrando em contato através da Mysterik Net para confirmar a dispon
             setTimeout(() => {
                 modal.classList.add('hidden');
                 currentSelectedSpot = null;
+                // Remove hash without jumping
+                if (history.replaceState) {
+                    history.replaceState(null, null, window.location.pathname + window.location.search);
+                }
             }, 300);
         }
 
@@ -1676,7 +1930,6 @@ Olá! Estou entrando em contato através da Mysterik Net para confirmar a dispon
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            // Update button text / badge to indicate immediate readiness
             const btn = document.getElementById('btn-install-app');
             if (btn) {
                 btn.classList.add('pulse-shortcut');
@@ -1754,6 +2007,7 @@ Olá! Estou entrando em contato através da Mysterik Net para confirmar a dispon
             applyTranslations();
             renderSpotsList();
             renderMapPins();
+            applyMapThemeUI();
             updateReservationPreview();
         }
 
@@ -1916,7 +2170,6 @@ Olá! Estou entrando em contato através da Mysterik Net para confirmar a dispon
 
         function recenterMap() {
             if (map && markersLayer) {
-                // Fit bounds of all 4 spots
                 const group = new L.featureGroup(markersLayer.getLayers());
                 if (group.getLayers().length > 0) {
                     map.fitBounds(group.getBounds().pad(0.25), { duration: 1.0 });
@@ -1966,6 +2219,30 @@ Olá! Estou entrando em contato através da Mysterik Net para confirmar a dispon
             setTimeout(ensureMapLayout, 200);
         }
 
+        /**
+         * Deep Linking via URL Hash (#martino-wines, #fiesta-new-rock, etc.)
+         */
+        function checkDeepLink() {
+            const hash = window.location.hash.replace('#', '').trim();
+            if (!hash) return;
+            const spot = SPOTS_DATA.find(s => s.id === hash);
+            if (spot) {
+                setTimeout(() => {
+                    onSpotCardClick(spot.id);
+                }, 400);
+            }
+        }
+
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.replace('#', '').trim();
+            if (hash) {
+                const spot = SPOTS_DATA.find(s => s.id === hash);
+                if (spot && (!currentSelectedSpot || currentSelectedSpot.id !== spot.id)) {
+                    onSpotCardClick(spot.id);
+                }
+            }
+        });
+
         // Close on backdrop click
         window.addEventListener('click', (e) => {
             const detailModal = document.getElementById('detail-modal');
@@ -1984,6 +2261,7 @@ Olá! Estou entrando em contato através da Mysterik Net para confirmar a dispon
             renderSpotsList();
             updateFavCount();
             checkAgeGate();
+            checkDeepLink();
         });
     </script>
 </body>

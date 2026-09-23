@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mysterik-cache-v7';
+const CACHE_NAME = 'mysterik-cache-v8';
 const TILE_CACHE = 'mysterik-tiles-v1';
 const PRECACHE_URLS = [
   './',
@@ -55,10 +55,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // General precache / network fallback
+  // General precache / network fallback with stale-while-revalidate for local assets
   event.respondWith(
-    fetch(event.request)
-      .then((response) => response)
-      .catch(() => caches.match(event.request))
+    caches.match(event.request).then((cachedResponse) => {
+      if (cachedResponse) {
+        // Fetch in background to update cache
+        fetch(event.request).then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse));
+          }
+        }).catch(() => {});
+        return cachedResponse;
+      }
+      return fetch(event.request);
+    }).catch(() => caches.match('./index.html'))
   );
 });
