@@ -1,0 +1,81 @@
+/* Tokens de diseño compartidos por el juego y el tablero. Estética de mapa de videojuego de mundo abierto. */
+:root {
+  color-scheme: dark;
+
+  --bg: #0a0d10;
+  --panel: rgba(13, 17, 22, 0.9);
+  --panel-solid: #121820;
+  --panel-raised: #1a222c;
+  --line: rgba(255, 255, 255, 0.13);
+
+  --text: #f3f3f1;
+  --muted: #9ba6b0;
+
+  --cash: #6cc04a; /* puntos de la wallet */
+  --gold: #f2c744; /* objetivo en curso y misiones */
+  --danger: #e2504c;
+  --info: #5db4ff;
+  --vip: #c890ff;
+
+  --cat-bodega: #b8433f;
+  --cat-fiesta: #e4477f;
+  --cat-rooftop: #5db4ff;
+  --cat-bar: #f2a233;
+  --cat-plaza: #6cc04a;
+
+  --font-hud: 'Arial Black', 'Segoe UI Black', Impact, Haettenschweiler, sans-serif;
+  --font-body: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --radius: 6px;
+  --gap: 12px;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+  --hud-outline: 0 0 3px #000, 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.45 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

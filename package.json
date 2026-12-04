@@ -1,0 +1,21 @@
+{
+  "name": "mysterik-mvp",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Mysterik MVP 0.5: wallet de beneficios, misiones sobre el mapa de Mendoza y embudo de consumo",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/main.ts",
+    "simulate": "node --disable-warning=ExperimentalWarning src/simulate.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test \"src/**/*.test.ts\" \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  }
+}

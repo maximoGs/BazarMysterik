@@ -1,0 +1,229 @@
+/* Paneles del juego (T6b): wallet, modal del lugar y selector de butacas. Todo sale de tokens.css. */
+
+/* ---------- Colores por categoría (compartidos por los tres paneles) ---------- */
+.wallet-card--bodega, .wallet-pref-fill--bodega, .venue-category--bodega { --cat: var(--cat-bodega); }
+.wallet-card--fiesta, .wallet-pref-fill--fiesta, .venue-category--fiesta { --cat: var(--cat-fiesta); }
+.wallet-card--rooftop, .wallet-pref-fill--rooftop, .venue-category--rooftop { --cat: var(--cat-rooftop); }
+.wallet-card--bar, .wallet-pref-fill--bar, .venue-category--bar { --cat: var(--cat-bar); }
+.wallet-card--plaza, .wallet-pref-fill--plaza, .venue-category--plaza { --cat: var(--cat-plaza); }
+
+/* ---------- Botones ---------- */
+.wallet-btn,
+.venue-btn,
+.seats-reserve {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-raised);
+  font-weight: 600;
+}
+.wallet-btn:hover:not(:disabled),
+.venue-btn:hover:not(:disabled) { border-color: var(--gold); }
+.wallet-btn--primary,
+.venue-btn--primary,
+.seats-reserve {
+  background: var(--gold);
+  border-color: #000;
+  color: #1a1400;
+}
+.wallet-btn:disabled,
+.venue-btn:disabled,
+.seats-reserve:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- Wallet ---------- */
+.wallet-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: var(--gap);
+  max-height: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.wallet-name { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wallet-points { line-height: 1; }
+.wallet-points-value {
+  font: 32px/1 var(--font-hud);
+  color: var(--cash);
+  text-shadow: var(--hud-outline);
+}
+.wallet-points-unit { color: var(--cash); font-weight: 700; }
+.wallet-level { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+.wallet-stars { color: var(--gold); text-shadow: var(--hud-outline); letter-spacing: 1px; }
+.wallet-level-title { font-weight: 700; }
+.wallet-xp-bar { height: 8px; margin-top: 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.wallet-xp-fill { height: 100%; background: var(--gold); transition: width 0.4s; }
+.wallet-xp-text { margin-top: 4px; color: var(--muted); font-size: 12px; }
+
+.wallet-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.wallet-tab {
+  flex: 1;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.wallet-tab.is-active { color: var(--gold); border-bottom-color: var(--gold); }
+
+.wallet-section { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.wallet-list, .wallet-prefs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wallet-card {
+  --cat: var(--muted);
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--cat);
+  border-radius: var(--radius);
+}
+.wallet-card.is-redeemed { border-style: dashed; background: transparent; }
+.wallet-card.is-redeemed .wallet-card-title { color: var(--muted); }
+.wallet-card-title { font-weight: 700; }
+.wallet-card-meta, .wallet-note, .wallet-facts { color: var(--muted); font-size: 12px; }
+.wallet-card-desc { margin: 0; font-size: 13px; }
+.wallet-status.is-available { color: var(--cash); font-weight: 700; font-size: 13px; }
+.wallet-status.is-redeemed { color: var(--muted); font-size: 13px; }
+.wallet-claim { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wallet-cost { color: var(--cash); font-weight: 700; }
+.wallet-confirm { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wallet-confirm-text { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--gold); }
+.wallet-empty { margin: 0; color: var(--muted); font-size: 13px; }
+
+.wallet-segment { display: flex; align-items: baseline; gap: 8px; }
+.wallet-segment-label { color: var(--muted); font-size: 13px; }
+.wallet-segment-value { color: var(--gold); font: 16px var(--font-hud); text-shadow: var(--hud-outline); text-transform: capitalize; }
+.wallet-subtitle { margin: 12px 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.wallet-pref-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.wallet-pref-name { text-transform: capitalize; font-weight: 600; }
+.wallet-pref-value { color: var(--muted); }
+.wallet-pref-bar { height: 8px; margin-top: 3px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.wallet-pref-fill { --cat: var(--muted); height: 100%; background: var(--cat); }
+
+/* ---------- Modales ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gap);
+  background: rgba(0, 0, 0, 0.7);
+  animation: modal-fade 0.15s ease-out;
+}
+.modal-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  max-height: 100%;
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.modal-title { margin: 0; font: 20px/1.2 var(--font-hud); color: var(--gold); text-shadow: var(--hud-outline); overflow-wrap: anywhere; }
+.modal-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-raised);
+  font-size: 22px;
+  line-height: 1;
+}
+.modal-close:hover { border-color: var(--gold); }
+.modal-body { padding: 16px; overflow-y: auto; overscroll-behavior: contain; }
+@keyframes modal-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Lugar ---------- */
+.venue-category {
+  --cat: var(--muted);
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid var(--cat);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 700;
+}
+.venue-blurb { margin: 10px 0 0; }
+.venue-subtitle { margin: 18px 0 8px; font-size: 14px; color: var(--muted); font-weight: 600; }
+.venue-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.venue-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--panel-raised);
+  border-radius: var(--radius);
+}
+.venue-item--session { grid-template-columns: 1fr auto; }
+.venue-item-price { color: var(--cash); font-weight: 700; }
+.venue-note, .venue-empty { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+
+/* ---------- Butacas ---------- */
+.seats-dialog { width: min(560px, 100%); }
+.seats-content { --seat: clamp(28px, 7.5vw, 40px); display: grid; gap: 12px; }
+.seats-session { margin: 0; color: var(--muted); }
+.seats-status { margin: 0; color: var(--muted); }
+.seats-stage {
+  margin: 0 auto;
+  width: 80%;
+  padding: 6px;
+  text-align: center;
+  font: 12px var(--font-hud);
+  color: var(--muted);
+  background: linear-gradient(var(--panel-raised), transparent);
+  border-top: 3px solid var(--muted);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.seats-scroll { overflow-x: auto; padding-bottom: 4px; }
+.seats-grid { display: grid; gap: 6px; width: max-content; min-width: 100%; justify-items: center; }
+.seats-row { display: flex; align-items: center; gap: 4px; }
+.seats-row-letter { width: 20px; text-align: center; color: var(--muted); font-weight: 700; }
+.seats-row-zone { min-width: 56px; padding-left: 6px; color: var(--muted); font-size: 11px; font-weight: 700; }
+
+.seats-seat,
+.seats-swatch {
+  --seat-color: var(--info);
+  width: var(--seat, 22px);
+  height: var(--seat, 22px);
+  border: 1px solid #000;
+  border-radius: 8px 8px 3px 3px;
+  background: var(--seat-color);
+  color: #04121c;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0;
+}
+.seats-swatch { width: 18px; height: 18px; display: inline-block; }
+.seats-seat--vip { --seat-color: var(--vip); }
+.seats-seat--general { --seat-color: var(--info); }
+.seats-seat.is-selected, .seats-swatch.is-selected { --seat-color: var(--gold); box-shadow: 0 0 0 2px #fff; }
+.seats-seat.is-taken, .seats-swatch.is-taken { --seat-color: #3a424b; color: #6b7681; box-shadow: none; }
+.seats-seat:disabled { cursor: not-allowed; }
+.seats-seat:disabled:not(.is-taken) { opacity: 0.6; }
+
+.seats-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.seats-legend-item { display: flex; align-items: center; gap: 6px; }
+.seats-summary { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.seats-count { font-size: 13px; }
+.seats-total { font: 20px var(--font-hud); color: var(--cash); text-shadow: var(--hud-outline); }
+.seats-reserve { width: 100%; min-height: 44px; font-size: 16px; }
+.seats-note { margin: 0; color: var(--muted); font-size: 12px; }
+
+@media (max-width: 480px) {
+  .modal-backdrop { padding: 8px; align-items: flex-end; }
+  .modal-dialog { max-height: 92%; }
+}
