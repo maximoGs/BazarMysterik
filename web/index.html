@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mysterik · Mendoza</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/panels.css">
+</head>
+<body class="game">
+  <div id="map" class="map" aria-label="Mapa de Mendoza"></div>
+
+  <section id="missions-panel" class="missions" aria-label="Misiones"></section>
+  <header id="wallet-hud" class="wallet-hud" aria-label="Tu progreso"></header>
+  <aside id="wallet-panel" class="wallet-drawer" aria-label="Wallet"></aside>
+
+  <div id="objective" class="objective" aria-live="polite"></div>
+
+  <div class="radar" role="img" aria-label="Radar con tu posición">
+    <div id="radar-map" class="radar-map"></div>
+    <span class="radar-dot"></span>
+  </div>
+  <div id="map-controls" class="map-controls"></div>
+
+  <footer class="legal">
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+    <a href="admin.html">Tablero</a>
+    <button type="button" id="new-player" class="link-button">Jugador nuevo</button>
+  </footer>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+  <div id="connection" class="connection" role="alert" hidden></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <div id="register" class="register" hidden></div>
+  <div id="modal-root"></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/game/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mysterik · Tablero</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-title">
+      <h1>Tablero de Mysterik</h1>
+      <a class="back" href="/">Ir al juego</a>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="refresh" class="btn btn-primary">Actualizar</button>
+      <button type="button" id="auto" class="btn" aria-pressed="false">Pausar actualización automática</button>
+      <p class="muted" role="status" aria-live="polite"><span id="status">Cargando…</span> <span id="auto-note"></span></p>
+    </div>
+  </header>
+
+  <main>
+    <div id="errors" class="errors" role="alert" hidden></div>
+
+    <section class="filters-bar" aria-label="Filtros">
+      <div id="filters" class="filters"></div>
+      <p class="muted filters-note">Los filtros cambian los indicadores, el embudo y el consumo por categoría. Los segmentos y la tabla de clientes no los usan: siempre muestran a todos los clientes. <span id="scope"></span></p>
+    </section>
+
+    <dl id="kpis" class="kpis" aria-label="Indicadores"></dl>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="h-funnel">
+        <h2 id="h-funnel">¿Dónde se caen los clientes?</h2>
+        <p class="muted hint">Cuántos clientes llegaron a cada etapa del recorrido. El porcentaje compara con la etapa anterior.</p>
+        <p class="muted hint">Cada cliente cuenta hasta la etapa más avanzada a la que llegó: quien compró cuenta también en las etapas anteriores. La última etapa son los clientes que compraron.</p>
+        <div id="funnel"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-cat">
+        <h2 id="h-cat">¿Qué se consume más?</h2>
+        <p class="muted hint">Monto consumido por categoría, de mayor a menor.</p>
+        <div id="categories"></div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="h-seg">
+      <h2 id="h-seg">¿Qué tipo de clientes tengo?</h2>
+      <p class="muted hint">Todos los clientes, sin filtros. Cada cliente cae en el primer segmento cuya regla cumple, de VIP hacia abajo.</p>
+      <div id="segments"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-cust">
+      <h2 id="h-cust">Clientes</h2>
+      <p class="muted hint">Sin filtros. <span id="customers-caption"></span></p>
+      <div id="customers"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/admin/main.js"></script>
+</body>
+</html>

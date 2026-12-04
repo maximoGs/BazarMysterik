@@ -1,0 +1,869 @@
+/* Pantalla del juego. Mapa oscuro a pantalla completa y HUD encima. Colores y fuentes salen de tokens.css. */
+
+:root {
+  --hud-h: 72px;
+  --edge: 12px;
+}
+
+body.game {
+  overflow: hidden;
+}
+
+.map {
+  position: fixed;
+  inset: 0;
+  background: #0d1217;
+}
+
+/* Mapa oscuro y desaturado: se invierte el mapa claro y se apaga el color. */
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.82) saturate(0.45) contrast(0.92);
+}
+
+/* ---------- botones y chips ---------- */
+
+.btn {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-raised);
+  font-weight: 600;
+}
+
+.btn:hover {
+  background: #232e3b;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-gold {
+  background: var(--gold);
+  border-color: #000;
+  color: #1a1405;
+}
+
+.btn-gold:hover {
+  background: #ffd75e;
+}
+
+.btn-danger {
+  border-color: var(--danger);
+  color: #ff9f9c;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--info);
+  text-decoration: underline;
+}
+
+.chip {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.chip-available {
+  color: var(--cash);
+  border-color: var(--cash);
+}
+
+.chip-active {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+.chip-locked {
+  color: #ff8c88;
+  border-color: var(--danger);
+}
+
+.chip-completed {
+  color: var(--info);
+  border-color: var(--info);
+}
+
+.cat-bodega { --pin: var(--cat-bodega); }
+.cat-fiesta { --pin: var(--cat-fiesta); }
+.cat-rooftop { --pin: var(--cat-rooftop); }
+.cat-bar { --pin: var(--cat-bar); }
+.cat-plaza { --pin: var(--cat-plaza); }
+
+/* ---------- marcas del mapa ---------- */
+
+.pin-wrap,
+.me-wrap {
+  background: none;
+  border: 0;
+}
+
+.pin {
+  position: relative;
+  width: 34px;
+  height: 34px;
+}
+
+.pin-dot {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--pin);
+  border: 3px solid #0a0d10;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 3px 8px rgba(0, 0, 0, 0.7);
+}
+
+.pin.has-mission .pin-dot {
+  box-shadow: 0 0 0 2px var(--gold), 0 0 12px 2px rgba(242, 199, 68, 0.55);
+}
+
+.pin-bang {
+  position: absolute;
+  top: -4px;
+  right: -2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid #000;
+  color: #000;
+  font: 11px/13px var(--font-hud);
+  text-align: center;
+}
+
+.pin.is-objective .pin-dot {
+  inset: 3px;
+  background: var(--gold);
+  border-radius: 6px;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 2px #000, 0 0 18px 4px rgba(242, 199, 68, 0.7);
+  animation: objective-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes objective-pulse {
+  50% {
+    box-shadow: 0 0 0 2px #000, 0 0 28px 10px rgba(242, 199, 68, 0.9);
+  }
+}
+
+.venue-tip {
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+
+.venue-tip::before {
+  display: none;
+}
+
+.me {
+  position: relative;
+  width: 30px;
+  height: 30px;
+}
+
+.me-dot {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--info);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px #000;
+}
+
+.me-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(93, 180, 255, 0.35);
+  animation: me-pulse 2.2s ease-out infinite;
+}
+
+@keyframes me-pulse {
+  from {
+    transform: scale(0.5);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+/* ---------- misiones (arriba a la izquierda) ---------- */
+
+.missions {
+  position: fixed;
+  top: var(--edge);
+  left: var(--edge);
+  z-index: 800;
+  width: min(340px, calc(100vw - 2 * var(--edge)));
+  max-height: calc(100vh - 2 * var(--edge) - 190px);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+}
+
+.missions-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  font: 16px var(--font-hud);
+  letter-spacing: 0.02em;
+  text-align: left;
+}
+
+.missions-count {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #000;
+  font-size: 13px;
+  text-align: center;
+}
+
+.missions-body {
+  overflow-y: auto;
+  padding: 0 10px 12px;
+}
+
+.missions.is-closed .missions-body {
+  display: none;
+}
+
+.mission-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mission-row {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-raised);
+  text-align: left;
+}
+
+.mission-row:hover {
+  border-color: var(--gold);
+}
+
+.mission-row.is-active {
+  border-color: var(--gold);
+}
+
+/* Atenuadas sin bajar la opacidad: el texto chico conserva su contraste. */
+.mission-row.is-locked,
+.mission-row.is-completed {
+  border-style: dashed;
+  background: transparent;
+}
+
+.mission-row.is-locked .mission-title,
+.mission-row.is-completed .mission-title {
+  color: var(--muted);
+}
+
+.mission-row.is-locked .mission-dot,
+.mission-row.is-completed .mission-dot {
+  opacity: 0.6;
+}
+
+.mission-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pin);
+}
+
+.mission-main {
+  display: grid;
+  min-width: 0;
+}
+
+.mission-title {
+  font-weight: 700;
+}
+
+.mission-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.detail-title {
+  margin: 8px 0 6px;
+  font: 20px/1.2 var(--font-hud);
+  color: var(--gold);
+  text-shadow: var(--hud-outline);
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.detail-brief {
+  margin: 0 0 10px;
+  max-width: 60ch;
+}
+
+.steps {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding-left: 22px;
+  color: var(--muted);
+}
+
+.step.is-current {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.step.is-done {
+  text-decoration: line-through;
+}
+
+.detail-reward {
+  margin: 0 0 12px;
+  color: var(--cash);
+  font-weight: 700;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+/* ---------- wallet a la vista (arriba a la derecha) ---------- */
+
+.wallet-hud {
+  max-width: min(380px, calc(100vw - 2 * var(--edge)));
+  position: fixed;
+  top: var(--edge);
+  right: var(--edge);
+  z-index: 900;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+}
+
+.hud-block {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 170px;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.hud-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.hud-row-small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hud-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.hud-stars {
+  color: var(--gold);
+  letter-spacing: 1px;
+  text-shadow: var(--hud-outline);
+}
+
+.hud-level-title {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hud-bar {
+  height: 8px;
+  border: 1px solid #000;
+  border-radius: 4px;
+  background: #05070a;
+  overflow: hidden;
+}
+
+.hud-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.4s ease;
+}
+
+.hud-cash {
+  flex: none;
+  display: grid;
+  align-content: center;
+  text-align: right;
+}
+
+.hud-points-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hud-points {
+  font: 26px/1 var(--font-hud);
+  color: var(--cash);
+  text-shadow: var(--hud-outline);
+}
+
+.hud-wallet-toggle {
+  align-self: center;
+  min-height: 38px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-raised);
+  font-weight: 700;
+}
+
+.hud-wallet-toggle[aria-expanded='true'] {
+  border-color: var(--gold);
+}
+
+.wallet-drawer {
+  position: fixed;
+  top: calc(var(--hud-h) + var(--edge) + 6px);
+  right: 0;
+  bottom: 0;
+  z-index: 850;
+  width: min(400px, 100vw);
+  overflow-y: auto;
+  background: var(--panel-solid);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  transform: translateX(105%);
+  visibility: hidden;
+  transition: transform 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.wallet-drawer.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.25s ease;
+}
+
+/* ---------- objetivo (abajo al centro) ---------- */
+
+.objective {
+  position: fixed;
+  bottom: var(--edge);
+  left: 50%;
+  z-index: 800;
+  width: min(560px, calc(100vw - 2 * var(--edge) - 340px));
+  transform: translateX(-50%);
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.objective > * {
+  pointer-events: auto;
+}
+
+.objective-mission {
+  margin: 0;
+  font-size: 12px;
+  color: #fff;
+  text-shadow: var(--hud-outline);
+}
+
+.objective-hint {
+  margin: 0;
+  font: 24px/1.15 var(--font-hud);
+  color: var(--gold);
+  text-shadow: var(--hud-outline);
+}
+
+.objective-wait {
+  margin: 0;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: var(--hud-outline);
+}
+
+.objective-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.objective-distance {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-weight: 700;
+}
+
+/* ---------- radar (abajo a la izquierda) ---------- */
+
+.radar {
+  position: fixed;
+  bottom: calc(var(--edge) + 20px);
+  left: var(--edge);
+  z-index: 800;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  border: 3px solid #05070a;
+  box-shadow: 0 0 0 2px var(--line), var(--shadow);
+  overflow: hidden;
+  background: #0d1217;
+}
+
+.radar-map {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.radar-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--info);
+  border: 2px solid #fff;
+  z-index: 1000;
+}
+
+/* ---------- controles del mapa (abajo a la derecha) ---------- */
+
+.map-controls {
+  position: fixed;
+  right: var(--edge);
+  bottom: calc(var(--edge) + 24px);
+  z-index: 800;
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+
+.ctl {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.ctl-wide {
+  font-size: 14px;
+}
+
+.ctl[aria-pressed='true'] {
+  border-color: var(--cash);
+  color: var(--cash);
+}
+
+.legal {
+  position: fixed;
+  right: var(--edge);
+  bottom: 4px;
+  z-index: 800;
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted);
+  text-shadow: var(--hud-outline);
+}
+
+.legal a {
+  color: #cfd8e0;
+}
+
+/* ---------- cartel de misión superada, toasts y registro ---------- */
+
+.banner {
+  position: fixed;
+  top: 36%;
+  left: 50%;
+  z-index: 1200;
+  width: min(520px, calc(100vw - 24px));
+  padding: 18px 20px;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  background: rgba(5, 7, 10, 0.88);
+  border-block: 3px solid var(--gold);
+  pointer-events: none;
+}
+
+.banner.is-shown {
+  animation: banner-in 0.45s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+}
+
+.banner p {
+  margin: 0;
+}
+
+.banner-kicker {
+  font: 30px/1.1 var(--font-hud);
+  color: var(--gold);
+  text-shadow: var(--hud-outline);
+}
+
+.banner-title {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.banner-reward {
+  margin-top: 4px;
+  font: 20px var(--font-hud);
+  color: var(--cash);
+  text-shadow: var(--hud-outline);
+}
+
+.banner-benefit {
+  margin-top: 4px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.banner-level {
+  margin-top: 8px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.toasts {
+  position: fixed;
+  top: var(--edge);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1300;
+  display: grid;
+  gap: 6px;
+  width: min(360px, calc(100vw - 2 * var(--edge)));
+  pointer-events: none;
+}
+
+.toast {
+  padding: 9px 14px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--info);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.connection {
+  position: fixed;
+  top: calc(var(--hud-h) + var(--edge) + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1350;
+  width: min(420px, calc(100vw - 2 * var(--edge)));
+  padding: 9px 14px;
+  background: var(--panel-solid);
+  border: 1px solid var(--danger);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.connection-text {
+  margin: 0;
+}
+
+.toast-ok { border-left-color: var(--cash); }
+.toast-error { border-left-color: var(--danger); }
+
+.register {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(5, 7, 10, 0.55);
+}
+
+.register-card {
+  display: grid;
+  gap: 8px;
+  width: min(400px, 100%);
+  padding: 24px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.register-title {
+  margin: 0;
+  font: 34px/1 var(--font-hud);
+  color: var(--gold);
+  text-shadow: var(--hud-outline);
+}
+
+.register-lead {
+  margin: 0 0 8px;
+}
+
+.register-card input {
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #05070a;
+}
+
+.register-error {
+  margin: 0;
+  min-height: 1.2em;
+  color: #ff9f9c;
+}
+
+/* ---------- celular ---------- */
+
+@media (max-width: 720px) {
+  :root {
+    --hud-h: 64px;
+    --edge: 8px;
+  }
+
+  .missions {
+    max-height: 52vh;
+  }
+
+  /* Cerrado, el panel es solo su botón: así el HUD nunca lo tapa. */
+  .missions.is-closed {
+    width: auto;
+  }
+
+  .wallet-hud {
+    gap: 8px;
+    padding: 6px 8px;
+    max-width: calc(100vw - 2 * var(--edge) - 150px);
+  }
+
+  .hud-block {
+    min-width: 0;
+  }
+
+  .hud-level-title,
+  .hud-points-label {
+    display: none;
+  }
+
+  .hud-points {
+    font-size: 20px;
+  }
+
+  .objective {
+    bottom: calc(var(--edge) + 24px); /* por encima de la atribución */
+    width: calc(100vw - 2 * var(--edge) - 100px - 104px);
+    left: calc(var(--edge) + 100px + 8px);
+    transform: none;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .objective-hint {
+    font-size: 17px;
+  }
+
+  .objective-actions {
+    justify-content: flex-start;
+  }
+
+  .radar {
+    width: 96px;
+    height: 96px;
+    bottom: calc(var(--edge) + 18px);
+  }
+
+  .map-controls {
+    bottom: calc(var(--edge) + 20px);
+    grid-template-columns: repeat(2, auto);
+  }
+
+  .map-controls .ctl-wide {
+    grid-column: 1 / -1;
+  }
+
+  .toasts {
+    top: calc(var(--hud-h) + var(--edge) + 6px);
+  }
+
+  .banner-kicker {
+    font-size: 24px;
+  }
+}
